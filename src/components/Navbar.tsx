@@ -5,11 +5,14 @@ import { useAuth } from '../context/AuthContext';
 import { logout } from '../firebase';
 import { useLanguage } from '../context/LanguageContext';
 import { useRegion } from '../context/RegionContext';
+import { useSiteSettings } from '../context/SettingsContext';
 
 export default function Navbar() {
   const { user, userProfile } = useAuth();
   const { language, setLanguage, t } = useLanguage();
   const { currentRegion, regions, selectedRegionId, setRegionId } = useRegion();
+  const { settings } = useSiteSettings();
+  const isAdmin = userProfile?.role === 'admin';
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   
@@ -50,14 +53,17 @@ export default function Navbar() {
     }
   };
 
-  const navLinks = [
-    { name: t('nav.home'), path: '/' },
-    { name: t('nav.courses'), path: '/courses' },
-    { name: t('nav.community'), path: '/community' },
-    { name: t('nav.plans'), path: '/plans' },
-    { name: t('nav.store'), path: '/store' },
-    { name: t('nav.resources'), path: '/resources' },
+  const allNavLinks = [
+    { name: t('nav.home'), path: '/', visible: true },
+    { name: t('nav.courses'), path: '/courses', visible: true },
+    { name: t('nav.community'), path: '/community', visible: settings.isCommunityVisible },
+    { name: t('nav.plans'), path: '/plans', visible: settings.isPlansVisible },
+    { name: t('nav.store'), path: '/store', visible: settings.isStoreVisible !== false },
+    { name: t('nav.resources'), path: '/resources', visible: settings.isResourcesVisible !== false },
   ];
+
+  // If admin, show all links so admin can navigate to manage/preview them, but show hidden tag
+  const navLinks = allNavLinks.filter((link) => link.visible || isAdmin);
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 glass-surface-dark border-b border-white/5">
@@ -85,12 +91,20 @@ export default function Navbar() {
                   key={link.path}
                   to={link.path}
                   className={({ isActive }) => 
-                    `transition-colors font-medium whitespace-nowrap text-sm sm:text-base ${
+                    `transition-colors font-medium whitespace-nowrap text-sm sm:text-base flex items-center gap-1.5 ${
                       isActive ? 'text-purple-500' : 'text-gray-300 hover:text-purple-400'
                     }`
                   }
                 >
-                  {link.name}
+                  <span>{link.name}</span>
+                  {!link.visible && isAdmin && (
+                    <span 
+                      title="This section is currently hidden from visitors"
+                      className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/25 uppercase tracking-tight"
+                    >
+                      Hidden
+                    </span>
+                  )}
                 </NavLink>
               ))}
             </div>
@@ -252,12 +266,17 @@ export default function Navbar() {
                   to={link.path}
                   onClick={() => setIsOpen(false)}
                   className={({ isActive }) => 
-                    `transition-colors font-medium text-base py-2 border-b border-white/5 ${
+                    `transition-colors font-medium text-base py-2 border-b border-white/5 flex items-center justify-between ${
                       isActive ? 'text-purple-500' : 'text-gray-300 hover:text-purple-400'
                     }`
                   }
                 >
-                  {link.name}
+                  <span>{link.name}</span>
+                  {!link.visible && isAdmin && (
+                    <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/25 uppercase tracking-tight">
+                      Hidden
+                    </span>
+                  )}
                 </NavLink>
               ))}
               {userProfile?.role === 'admin' && (

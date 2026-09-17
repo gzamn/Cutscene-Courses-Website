@@ -323,7 +323,7 @@ export default function ExercisePlayer() {
   if (!isAccessible) {
     return (
       <div className="min-h-screen bg-[#07050f] flex items-center justify-center text-white px-6">
-        <div className="max-w-md bg-zinc-950 border border-purple-900/30 p-8 rounded-[2rem] text-center shadow-2xl">
+        <div className="max-w-md bg-zinc-950 border border-purple-900/30 p-8 rounded-xl text-center shadow-2xl">
           <Lock className="w-12 h-12 text-purple-500 mx-auto mb-4" />
           <h3 className="text-lg font-extrabold mb-2 text-white">Locked Exercise</h3>
           <p className="text-xs text-zinc-400 mb-6 leading-relaxed">

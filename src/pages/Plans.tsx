@@ -402,7 +402,7 @@ export default function Plans() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: idx * 0.12 }}
-                  className={`relative rounded-[2rem] p-8 flex flex-col justify-between transition-all duration-300 ${
+                  className={`relative rounded-xl p-8 flex flex-col justify-between transition-all duration-300 ${
                     isPopular
                       ? 'bg-gradient-to-b from-purple-900/90 via-indigo-950/90 to-purple-950/95 border-2 border-purple-400/60 shadow-2xl shadow-purple-600/30 lg:-translate-y-4'
                       : 'bg-zinc-950/80 hover:bg-zinc-900/90 border border-purple-900/20 hover:border-purple-500/30 backdrop-blur-md shadow-xl'
@@ -551,7 +551,7 @@ export default function Plans() {
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="relative bg-zinc-950 border border-purple-900/30 rounded-[2.5rem] p-6 sm:p-8 w-full max-w-xl shadow-2xl overflow-hidden z-10 text-left max-h-[90vh] overflow-y-auto"
+              className="relative bg-zinc-950 border border-purple-900/30 rounded-2xl p-6 sm:p-8 w-full max-w-xl shadow-2xl overflow-hidden z-10 text-left max-h-[90vh] overflow-y-auto"
             >
               {/* Modal Top Header */}
               <div className="flex items-center justify-between mb-6 pb-4 border-b border-purple-950/30">
@@ -819,7 +819,7 @@ export default function Plans() {
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="relative bg-zinc-950 border border-emerald-500/30 rounded-[2.5rem] p-8 max-w-md w-full text-center shadow-2xl z-10 space-y-6"
+              className="relative bg-zinc-950 border border-emerald-500/30 rounded-2xl p-8 max-w-md w-full text-center shadow-2xl z-10 space-y-6"
             >
               <div className="w-16 h-16 rounded-full bg-emerald-950/60 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto shadow-lg shadow-emerald-950/50">
                 <Check className="w-8 h-8 stroke-[3]" />

@@ -161,7 +161,7 @@ export default function Home() {
  
         {/* Centered Video Container - Direct Integrated Bunny Stream Embed */}
         <div className="max-w-4xl mx-auto px-4 sm:px-6 w-full mb-8 flex flex-col items-center">
-          <div className="w-full rounded-2xl md:rounded-[2rem] overflow-hidden border border-purple-500/10 shadow-[0_20px_50px_rgba(168,85,247,0.15)] bg-zinc-950">
+          <div className="w-full rounded-2xl md:rounded-xl overflow-hidden border border-purple-500/10 shadow-[0_20px_50px_rgba(168,85,247,0.15)] bg-zinc-950">
             <div style={{ position: 'relative', paddingTop: '56.25%' }}>
               <iframe
                 src="https://player.mediadelivery.net/embed/698778/8d82e4b7-fd27-4830-82e4-d8d0103fa005?autoplay=false&loop=true&muted=false&preload=true&responsive=true"
@@ -228,7 +228,7 @@ export default function Home() {
                 initial={{ opacity: 0, scale: 0.9 }}
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
-                className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-purple-950/40 border border-purple-500/30 text-purple-400 text-xs font-bold uppercase tracking-widest mb-4"
+                className="inline-flex items-center gap-2 px-4 py-1.5 rounded-md bg-purple-950/40 border border-purple-500/30 text-purple-400 text-xs font-bold uppercase tracking-widest mb-4"
               >
                 <Sparkles className="w-3.5 h-3.5 animate-bounce" />
                 <span>
@@ -344,12 +344,12 @@ export default function Home() {
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="relative bg-zinc-950 border border-purple-900/20 rounded-[2rem] p-6 sm:p-8 w-full max-w-lg shadow-2xl z-10 text-left max-h-[85vh] overflow-y-auto font-sans text-white"
+              className="relative bg-zinc-950 border border-purple-900/20 rounded-xl p-6 sm:p-8 w-full max-w-lg shadow-2xl z-10 text-left max-h-[85vh] overflow-y-auto font-sans text-white"
             >
               <button 
                 type="button"
                 onClick={() => setSelectedOffer(null)} 
-                className="absolute top-5 right-5 p-2 hover:bg-white/5 rounded-full text-gray-400 hover:text-white cursor-pointer transition-colors z-20"
+                className="absolute top-5 right-5 p-2 hover:bg-white/5 rounded-md text-gray-400 hover:text-white cursor-pointer transition-colors z-20"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -479,7 +479,7 @@ export default function Home() {
                         referrerPolicy="no-referrer"
                       />
                       <div className="absolute top-4 left-4 flex flex-col gap-2 z-20">
-                        <span className={`px-3 py-1 text-xs font-bold rounded-full uppercase tracking-wider backdrop-blur-md ${
+                        <span className={`px-3 py-1 text-xs font-bold rounded-md uppercase tracking-wider backdrop-blur-md ${
                           (course.level || '').toLowerCase() === 'beginner' 
                             ? 'bg-green-500/10 border border-green-500/30 text-green-400' 
                             : (course.level || '').toLowerCase() === 'advanced'
@@ -489,7 +489,7 @@ export default function Home() {
                           {course.level}
                         </span>
                         {course.duration && (
-                          <span className="px-3 py-1 bg-black/60 backdrop-blur-md text-white text-xs font-bold rounded-full flex items-center gap-1.5 border border-white/5">
+                          <span className="px-3 py-1 bg-black/60 backdrop-blur-md text-white text-xs font-bold rounded-md flex items-center gap-1.5 border border-white/5">
                             <Clock className="w-3 h-3 text-purple-400" /> {course.duration}
                           </span>
                         )}
@@ -551,7 +551,7 @@ export default function Home() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="grid grid-cols-2 md:grid-cols-4 gap-0 mt-12 border border-white/5 rounded-[2rem] overflow-hidden glass-surface-dark"
+            className="grid grid-cols-2 md:grid-cols-4 gap-0 mt-12 border border-white/5 rounded-xl overflow-hidden glass-surface-dark"
           >
             {(statistics && statistics.length > 0 ? statistics : [
               { id: 'students', value: '610+', labelEn: 'Students', labelFr: 'Étudiants', labelAr: 'طالب', iconName: 'Users' },
@@ -673,7 +673,7 @@ export default function Home() {
             <div className="relative w-full max-w-4xl aspect-video bg-zinc-950 rounded-2xl overflow-hidden border border-purple-500/30 shadow-2xl">
               <button
                 onClick={() => setActiveVideoUrl(null)}
-                className="absolute top-4 right-4 p-2 bg-black/60 hover:bg-black text-white rounded-full transition-all border border-white/10 z-50 cursor-pointer"
+                className="absolute top-4 right-4 p-2 bg-black/60 hover:bg-black text-white rounded-md transition-all border border-white/10 z-50 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>

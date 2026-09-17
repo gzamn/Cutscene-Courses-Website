@@ -792,7 +792,7 @@ export default function CourseDetail() {
 
                 {/* Review Form */}
                 {isEnrolled && (
-                  <div className="bg-zinc-950 border border-purple-900/30 p-8 rounded-[2.5rem]">
+                  <div className="bg-zinc-950 border border-purple-900/30 p-8 rounded-2xl">
                     <h3 className="text-xl font-bold mb-6">{t('course.writeReview')}</h3>
                     <form onSubmit={handleReviewSubmit} className="space-y-6">
                       <div className="flex items-center gap-4">

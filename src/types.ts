@@ -164,5 +164,38 @@ export interface CommunityChallengeSubmission {
   createdAt: string;
 }
 
+export interface SiteSettings {
+  webName?: string;
+  contactEmail?: string;
+  instagram?: string;
+  youtube?: string;
+  discord?: string;
+  
+  // Section visibility controls
+  isCommunityVisible: boolean;
+  isPlansVisible: boolean;
+  isStoreVisible?: boolean;
+  isResourcesVisible?: boolean;
+
+  // Coming soon & teaser descriptions
+  communityComingSoonText?: string;
+  plansComingSoonText?: string;
+
+  // Legacy/existing coming soon flags
+  isPlansComingSoon?: boolean;
+  isSoftwaresComingSoon?: boolean;
+  softwaresComingSoonText?: string;
+  isVideosComingSoon?: boolean;
+  videosComingSoonText?: string;
+  isImagesComingSoon?: boolean;
+  imagesComingSoonText?: string;
+  isMusicComingSoon?: boolean;
+  musicComingSoonText?: string;
+  isSoundEffectsComingSoon?: boolean;
+  soundEffectsComingSoonText?: string;
+
+  updatedAt?: string;
+}
+
 
 

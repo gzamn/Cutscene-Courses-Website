@@ -595,9 +595,33 @@
         "createdAt": { "type": "string" }
       },
       "required": ["challengeId", "userId", "videoUrl", "title", "createdAt"]
+    },
+    "SiteSettings": {
+      "title": "Site Settings",
+      "description": "Global website configuration and section visibility flags",
+      "type": "object",
+      "properties": {
+        "webName": { "type": "string" },
+        "contactEmail": { "type": "string" },
+        "instagram": { "type": "string" },
+        "youtube": { "type": "string" },
+        "discord": { "type": "string" },
+        "isCommunityVisible": { "type": "boolean" },
+        "isPlansVisible": { "type": "boolean" },
+        "isStoreVisible": { "type": "boolean" },
+        "isResourcesVisible": { "type": "boolean" },
+        "communityComingSoonText": { "type": "string" },
+        "plansComingSoonText": { "type": "string" },
+        "isPlansComingSoon": { "type": "boolean" },
+        "updatedAt": { "type": "string" }
+      }
     }
   },
   "firestore": {
+    "config/{configId}": {
+      "schema": "SiteSettings",
+      "description": "Global site configuration settings including section visibility"
+    },
     "users/{userId}": {
       "schema": "User",
       "description": "Direct user records"

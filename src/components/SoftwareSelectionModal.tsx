@@ -106,7 +106,7 @@ export function SoftwareSelectionModal({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.9, y: 20 }}
           transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-          className="relative w-full max-w-xl bg-zinc-950 border border-purple-500/30 rounded-[2.5rem] p-6 sm:p-8 shadow-2xl shadow-purple-950/50 z-10 overflow-hidden"
+          className="relative w-full max-w-xl bg-zinc-950 border border-purple-500/30 rounded-2xl p-6 sm:p-8 shadow-2xl shadow-purple-950/50 z-10 overflow-hidden"
         >
           {/* Top Decorative Glow */}
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-32 bg-purple-600/20 blur-[80px] pointer-events-none rounded-full" />
@@ -115,14 +115,14 @@ export function SoftwareSelectionModal({
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-6 right-6 p-2 rounded-full bg-zinc-900 hover:bg-zinc-800 text-gray-400 hover:text-white transition-colors cursor-pointer z-20"
+            className="absolute top-6 right-6 p-2 rounded-md bg-zinc-900 hover:bg-zinc-800 text-gray-400 hover:text-white transition-colors cursor-pointer z-20"
           >
             <X className="w-5 h-5" />
           </button>
 
           {/* Header */}
           <div className="text-center mb-8 relative z-10">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-950/60 border border-purple-800/40 text-purple-300 text-xs font-mono uppercase tracking-wider mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-purple-950/60 border border-purple-800/40 text-purple-300 text-xs font-mono uppercase tracking-wider mb-3">
               <Sparkles className="w-3.5 h-3.5 text-purple-400" />
               <span>{courseTitle || 'Video Editing'}</span>
             </div>
@@ -178,7 +178,7 @@ export function SoftwareSelectionModal({
                     {isComingSoon && (
                       <div className="absolute inset-0 bg-black/60 backdrop-blur-[1px] flex flex-col items-center justify-center p-1 text-center">
                         <Lock className="w-5 h-5 text-purple-400 mb-1" />
-                        <span className="text-[9px] font-black uppercase tracking-wider text-purple-300 bg-purple-950/90 px-2 py-0.5 rounded-full border border-purple-800/40">
+                        <span className="text-[9px] font-black uppercase tracking-wider text-purple-300 bg-purple-950/90 px-2 py-0.5 rounded border border-purple-800/40">
                           {comingSoonText}
                         </span>
                       </div>

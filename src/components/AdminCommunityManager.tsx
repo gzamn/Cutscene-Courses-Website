@@ -341,25 +341,26 @@ export const AdminCommunityManager: React.FC<AdminCommunityManagerProps> = ({
       const list: CommunityChannel[] = [];
       snap.forEach(d => list.push({ id: d.id, ...(d.data() as any) }));
       list.sort((a, b) => ((a as any).order ?? 0) - ((b as any).order ?? 0));
-      
-      if (list.length === 0) {
-        setChannels(DEFAULT_CHANNELS);
-        // Persist default channels so admin can edit or delete them right away
-        DEFAULT_CHANNELS.forEach(async (ch, idx) => {
-          try {
-            await setDoc(doc(db, 'community_channels', ch.id), { ...ch, order: idx, createdAt: new Date().toISOString() });
-          } catch (err) {
-            console.warn('Auto-seed channel error:', err);
-          }
-        });
-      } else {
-        setChannels(list);
-      }
+      setChannels(list);
     } catch (e: any) {
       console.error('Fetch channels error:', e);
-      setChannels(DEFAULT_CHANNELS);
+      setChannels([]);
     } finally {
       setLoadingChannels(false);
+    }
+  };
+
+  const handleSeedDefaultChannels = async () => {
+    try {
+      for (let idx = 0; idx < DEFAULT_CHANNELS.length; idx++) {
+        const ch = DEFAULT_CHANNELS[idx];
+        await setDoc(doc(db, 'community_channels', ch.id), { ...ch, order: idx, createdAt: new Date().toISOString() });
+      }
+      showToast('success', 'Default channels seeded successfully.');
+      fetchChannels();
+    } catch (err) {
+      console.error('Manual seed channels error:', err);
+      showToast('error', 'Failed seeding default channels.');
     }
   };
 
@@ -371,22 +372,23 @@ export const AdminCommunityManager: React.FC<AdminCommunityManagerProps> = ({
       const list: CommunityLivestream[] = [];
       snap.forEach(d => list.push({ id: d.id, ...(d.data() as any) }));
       list.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
-      
-      if (list.length === 0) {
-        setLivestreams([DEFAULT_LIVESTREAM]);
-        try {
-          await setDoc(doc(db, 'community_livestreams', DEFAULT_LIVESTREAM.id), DEFAULT_LIVESTREAM);
-        } catch (err) {
-          console.warn('Auto-seed livestream error:', err);
-        }
-      } else {
-        setLivestreams(list);
-      }
+      setLivestreams(list);
     } catch (e: any) {
       console.error('Fetch livestreams error:', e);
-      setLivestreams([DEFAULT_LIVESTREAM]);
+      setLivestreams([]);
     } finally {
       setLoadingLivestreams(false);
+    }
+  };
+
+  const handleSeedDefaultLivestream = async () => {
+    try {
+      await setDoc(doc(db, 'community_livestreams', DEFAULT_LIVESTREAM.id), DEFAULT_LIVESTREAM);
+      showToast('success', 'Example livestream template seeded.');
+      fetchLivestreams();
+    } catch (err) {
+      console.error('Manual seed livestream error:', err);
+      showToast('error', 'Failed seeding livestream.');
     }
   };
 
@@ -398,24 +400,25 @@ export const AdminCommunityManager: React.FC<AdminCommunityManagerProps> = ({
       const list: CommunityVaultResource[] = [];
       snap.forEach(d => list.push({ id: d.id, ...(d.data() as any) }));
       list.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
-      
-      if (list.length === 0) {
-        setVaultResources(DEFAULT_VAULT_RESOURCES);
-        DEFAULT_VAULT_RESOURCES.forEach(async (item) => {
-          try {
-            await setDoc(doc(db, 'community_vault_resources', item.id), item);
-          } catch (err) {
-            console.warn('Auto-seed vault error:', err);
-          }
-        });
-      } else {
-        setVaultResources(list);
-      }
+      setVaultResources(list);
     } catch (e: any) {
       console.error('Fetch vault error:', e);
-      setVaultResources(DEFAULT_VAULT_RESOURCES);
+      setVaultResources([]);
     } finally {
       setLoadingVault(false);
+    }
+  };
+
+  const handleSeedDefaultVault = async () => {
+    try {
+      for (const item of DEFAULT_VAULT_RESOURCES) {
+        await setDoc(doc(db, 'community_vault_resources', item.id), item);
+      }
+      showToast('success', 'Starter vault packs seeded.');
+      fetchVault();
+    } catch (err) {
+      console.error('Manual seed vault error:', err);
+      showToast('error', 'Failed seeding vault resources.');
     }
   };
 
@@ -427,17 +430,7 @@ export const AdminCommunityManager: React.FC<AdminCommunityManagerProps> = ({
       const list: CommunityChallenge[] = [];
       snap.forEach(d => list.push({ id: d.id, ...(d.data() as any) }));
       list.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
-      
-      if (list.length === 0) {
-        setChallenges([DEFAULT_CHALLENGE]);
-        try {
-          await setDoc(doc(db, 'community_challenges', DEFAULT_CHALLENGE.id), DEFAULT_CHALLENGE);
-        } catch (err) {
-          console.warn('Auto-seed challenge error:', err);
-        }
-      } else {
-        setChallenges(list);
-      }
+      setChallenges(list);
 
       const subSnap = await getDocs(collection(db, 'community_challenge_submissions'));
       const subs: CommunityChallengeSubmission[] = [];
@@ -446,9 +439,20 @@ export const AdminCommunityManager: React.FC<AdminCommunityManagerProps> = ({
       setChallengeSubmissions(subs);
     } catch (e: any) {
       console.error('Fetch challenges error:', e);
-      setChallenges([DEFAULT_CHALLENGE]);
+      setChallenges([]);
     } finally {
       setLoadingChallenges(false);
+    }
+  };
+
+  const handleSeedDefaultChallenges = async () => {
+    try {
+      await setDoc(doc(db, 'community_challenges', DEFAULT_CHALLENGE.id), DEFAULT_CHALLENGE);
+      showToast('success', 'Example contest template seeded.');
+      fetchChallenges();
+    } catch (err) {
+      console.error('Manual seed challenge error:', err);
+      showToast('error', 'Failed seeding contest template.');
     }
   };
 
@@ -1272,8 +1276,32 @@ export const AdminCommunityManager: React.FC<AdminCommunityManagerProps> = ({
                   ))}
                   {channels.length === 0 && !loadingChannels && (
                     <tr>
-                      <td colSpan={6} className="py-8 text-center text-gray-500 font-mono">
-                        No custom channels configured yet. Click "Seed Defaults" or "Add New Channel".
+                      <td colSpan={6} className="py-12 text-center">
+                        <div className="flex flex-col items-center justify-center gap-3">
+                          <div className="w-12 h-12 rounded-2xl bg-purple-950/40 border border-purple-900/30 flex items-center justify-center text-purple-400">
+                            <MessageSquare className="w-6 h-6" />
+                          </div>
+                          <div>
+                            <div className="text-sm font-bold text-white">There are no channels yet</div>
+                            <p className="text-xs text-gray-400 max-w-sm mt-0.5">You have deleted all channels or none have been created. Create a new channel or restore the starter lounges.</p>
+                          </div>
+                          <div className="flex items-center gap-2 mt-1">
+                            <button
+                              type="button"
+                              onClick={handleOpenNewChannel}
+                              className="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition-all cursor-pointer shadow-md"
+                            >
+                              Add New Channel
+                            </button>
+                            <button
+                              type="button"
+                              onClick={handleSeedDefaultChannels}
+                              className="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-gray-300 text-xs font-bold transition-all cursor-pointer"
+                            >
+                              Restore Starter Channels
+                            </button>
+                          </div>
+                        </div>
                       </td>
                     </tr>
                   )}
@@ -1370,8 +1398,28 @@ export const AdminCommunityManager: React.FC<AdminCommunityManagerProps> = ({
               </div>
             ))}
             {livestreams.length === 0 && !loadingLivestreams && (
-              <div className="col-span-2 py-12 text-center text-gray-500 font-mono bg-black/40 border border-purple-900/20 rounded-2xl">
-                No livestreams scheduled. Click "Schedule Masterclass" or "Seed Defaults".
+              <div className="col-span-2 py-16 text-center bg-black/40 border border-purple-900/20 rounded-2xl p-6">
+                <div className="w-12 h-12 rounded-2xl bg-purple-950/40 border border-purple-900/30 flex items-center justify-center text-purple-400 mx-auto mb-3">
+                  <Radio className="w-6 h-6" />
+                </div>
+                <h3 className="text-base font-bold text-white mb-1">There are no live masterclasses yet</h3>
+                <p className="text-xs text-gray-400 max-w-md mx-auto mb-4">All live streams have been removed or none have been scheduled. Broadcast a new live session or load the starter masterclass template.</p>
+                <div className="flex items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={handleOpenNewLivestream}
+                    className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition-all cursor-pointer shadow-md"
+                  >
+                    Schedule Masterclass
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSeedDefaultLivestream}
+                    className="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-gray-300 text-xs font-bold transition-all cursor-pointer"
+                  >
+                    Restore Starter Masterclass
+                  </button>
+                </div>
               </div>
             )}
           </div>
@@ -1478,8 +1526,28 @@ export const AdminCommunityManager: React.FC<AdminCommunityManagerProps> = ({
               </div>
             ))}
             {filteredVault.length === 0 && !loadingVault && (
-              <div className="col-span-3 py-12 text-center text-gray-500 font-mono bg-black/40 border border-purple-900/20 rounded-2xl">
-                No vault resources found matching filter.
+              <div className="col-span-3 py-16 text-center bg-black/40 border border-purple-900/20 rounded-2xl p-6">
+                <div className="w-12 h-12 rounded-2xl bg-purple-950/40 border border-purple-900/30 flex items-center justify-center text-purple-400 mx-auto mb-3">
+                  <FolderDown className="w-6 h-6" />
+                </div>
+                <h3 className="text-base font-bold text-white mb-1">There are no vault resources yet</h3>
+                <p className="text-xs text-gray-400 max-w-md mx-auto mb-4">All packs and assets were removed or none match your filter. Upload a new pack or restore the starter creator vault packs.</p>
+                <div className="flex items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={handleOpenNewVaultResource}
+                    className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition-all cursor-pointer shadow-md"
+                  >
+                    Upload Vault Asset
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSeedDefaultVault}
+                    className="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-gray-300 text-xs font-bold transition-all cursor-pointer"
+                  >
+                    Restore Starter Packs
+                  </button>
+                </div>
               </div>
             )}
           </div>
@@ -1560,6 +1628,31 @@ export const AdminCommunityManager: React.FC<AdminCommunityManagerProps> = ({
                 </div>
               </div>
             ))}
+            {challenges.length === 0 && !loadingChallenges && (
+              <div className="col-span-2 py-16 text-center bg-black/40 border border-purple-900/20 rounded-2xl p-6">
+                <div className="w-12 h-12 rounded-2xl bg-purple-950/40 border border-purple-900/30 flex items-center justify-center text-purple-400 mx-auto mb-3">
+                  <Trophy className="w-6 h-6" />
+                </div>
+                <h3 className="text-base font-bold text-white mb-1">There are no edit contests yet</h3>
+                <p className="text-xs text-gray-400 max-w-md mx-auto mb-4">All editing challenges were deleted or none have been published. Create a new editing challenge or restore the starter contest template.</p>
+                <div className="flex items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={handleOpenNewChallenge}
+                    className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition-all cursor-pointer shadow-md"
+                  >
+                    Create Challenge
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSeedDefaultChallenges}
+                    className="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-gray-300 text-xs font-bold transition-all cursor-pointer"
+                  >
+                    Restore Starter Challenge
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Submissions Review Table */}

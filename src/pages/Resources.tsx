@@ -254,7 +254,7 @@ export default function Resources() {
             <Loader2 className="w-12 h-12 text-purple-500 animate-spin" />
           </div>
         ) : filteredResources.length === 0 ? (
-          <div className="text-center py-16 bg-zinc-950/20 rounded-[2rem] border border-dashed border-purple-900/15 max-w-md mx-auto">
+          <div className="text-center py-16 bg-zinc-950/20 rounded-xl border border-dashed border-purple-900/15 max-w-md mx-auto">
             <HelpCircle className="w-12 h-12 text-gray-500 mx-auto mb-3" />
             <p className="text-gray-400 font-bold">No resource matches your query.</p>
           </div>
@@ -267,7 +267,7 @@ export default function Resources() {
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 whileHover={{ scale: 1.01 }}
-                className="bg-zinc-950/40 rounded-[2rem] border border-purple-950/20 p-6 flex flex-col sm:flex-row items-start sm:items-center gap-6 justify-between hover:border-purple-900/40 transition-all shadow-xl"
+                className="bg-zinc-950/40 rounded-xl border border-purple-950/20 p-6 flex flex-col sm:flex-row items-start sm:items-center gap-6 justify-between hover:border-purple-900/40 transition-all shadow-xl"
               >
                 <div className="flex items-center gap-5">
                   {/* Web Logo image */}

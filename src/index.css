@@ -19,6 +19,17 @@
   --color-purple-900: #572cf2; /* Outer Color */
 
   --color-zinc-950: #09090b;
+
+  /* Global decreased roundness scale */
+  --radius-xs: 1px;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+  --radius-2xl: 8px;
+  --radius-3xl: 10px;
+  --radius-4xl: 12px;
+  --radius: 3px;
 }
 
 @layer utilities {
@@ -110,7 +121,7 @@
     @apply bg-black;
   }
   ::-webkit-scrollbar-thumb {
-    @apply bg-purple-900/50 rounded-full hover:bg-purple-600/50 transition-colors;
+    @apply bg-purple-900/50 rounded-xs hover:bg-purple-600/50 transition-colors;
   }
 }
 
@@ -487,7 +498,7 @@
 .btn-fingerprint-container {
   align-items: center;
   background: #000;
-  border-radius: 12px;
+  border-radius: 6px;
   border: 1px solid rgba(139, 92, 246, 0.3); /* purple-500 */
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -4px rgba(0, 0, 0, 0.3);
   display: flex;
@@ -612,7 +623,7 @@
   77% { transform: scale(1); width: 50px; border-radius: 99px; }
 
   90% { width: 50px; border-radius: 99px; }
-  100% { width: 100%; border-radius: 12px; }
+  100% { width: 100%; border-radius: 6px; }
 }
 
 @keyframes btnTextAnimate {
@@ -673,7 +684,7 @@
   padding: 0.8em 1.5em;
   background: #000;
   color: white;
-  border-radius: 12px;
+  border-radius: 6px;
   position: relative;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
   transition: box-shadow 0.3s ease;
@@ -722,7 +733,7 @@
     #9e3aeb  /* Vibrant Brand purple loop */
   );
   background-size: 200% auto;
-  border-radius: 14px;
+  border-radius: 8px;
   z-index: -1;
   top: -2px;
   left: -2px;
@@ -756,7 +767,7 @@
   z-index: -2;
   filter: blur(14px);
   opacity: 0;
-  border-radius: 12px;
+  border-radius: 6px;
   transition: opacity 0.3s ease, filter 0.3s ease, transform 0.3s ease;
   animation: rainbow-sweep 4s linear infinite;
 }
@@ -782,7 +793,7 @@
   position: relative;
   z-index: 10;
   background: rgba(9, 9, 11, 0.6);
-  border-radius: 16px;
+  border-radius: 8px;
   overflow: hidden;
 }
 

@@ -120,8 +120,11 @@ export default function AdminPanel() {
     musicComingSoonText: 'Lofi background beats and epic orchestral tracks are under production by our studio composers.',
     isSoundEffectsComingSoon: true,
     soundEffectsComingSoonText: 'Acoustic swooshes, low loops, and tech feedback effects are being processed in our foley library.',
-    isPlansComingSoon: false,
-    plansComingSoonText: 'Membership sub-packages are coming soon. Access is strictly granted through direct course purchases for now!'
+    isPlansComingSoon: true,
+    isPlansVisible: false,
+    plansComingSoonText: 'Membership sub-packages and tier plans are coming soon. Access is strictly granted through direct course purchases for now!',
+    isCommunityVisible: false,
+    communityComingSoonText: 'The Cutscene Creator Community is currently in private preparation. Join our Discord or check back soon for livestreams, edit challenges, and creator masterclasses!'
   });
 
   // Special promotional combo offers states
@@ -1738,9 +1741,13 @@ export default function AdminPanel() {
       const snap = await getDocs(collection(db, 'config'));
       const settingsDoc = snap.docs.find(d => d.id === 'settings');
       if (settingsDoc) {
+        const data = settingsDoc.data();
         setWebsiteSettings((prev: any) => ({
           ...prev,
-          ...settingsDoc.data()
+          ...data,
+          isCommunityVisible: data.isCommunityVisible === true,
+          isPlansVisible: data.isPlansVisible === true && data.isPlansComingSoon !== true,
+          isPlansComingSoon: data.isPlansComingSoon !== false && data.isPlansVisible !== true,
         }));
       } else {
         // Document settings initial setup draft
@@ -2769,6 +2776,7 @@ export default function AdminPanel() {
       const updated = {
         ...websiteSettings,
         isPlansComingSoon: newComingSoon,
+        isPlansVisible: !newComingSoon,
         updatedAt: new Date().toISOString()
       };
       await setDoc(doc(db, 'config', 'settings'), updated, { merge: true });
@@ -2777,6 +2785,23 @@ export default function AdminPanel() {
     } catch (err: any) {
       console.error('Toggle plans section visibility error:', err);
       showToast('error', 'Failed to update plans section visibility.');
+    }
+  };
+
+  const handleToggleCommunitySectionVisibility = async () => {
+    const newVisible = !websiteSettings.isCommunityVisible;
+    try {
+      const updated = {
+        ...websiteSettings,
+        isCommunityVisible: newVisible,
+        updatedAt: new Date().toISOString()
+      };
+      await setDoc(doc(db, 'config', 'settings'), updated, { merge: true });
+      setWebsiteSettings(updated);
+      showToast('success', newVisible ? 'Community section is now PUBLIC and LIVE to students.' : 'Community section is now HIDDEN (in private preparation mode).');
+    } catch (err: any) {
+      console.error('Toggle community section visibility error:', err);
+      showToast('error', 'Failed to update community section visibility.');
     }
   };
 
@@ -2984,7 +3009,15 @@ export default function AdminPanel() {
   const handleSettingsSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await setDoc(doc(db, 'config', 'settings'), websiteSettings);
+      const payload = {
+        ...websiteSettings,
+        isCommunityVisible: websiteSettings.isCommunityVisible === true,
+        isPlansComingSoon: websiteSettings.isPlansComingSoon === true,
+        isPlansVisible: websiteSettings.isPlansComingSoon !== true,
+        updatedAt: new Date().toISOString()
+      };
+      await setDoc(doc(db, 'config', 'settings'), payload, { merge: true });
+      setWebsiteSettings(payload);
       showToast('success', 'Global configuration settings synchronized successfully.');
     } catch (err: any) {
       showToast('error', 'Error synchronizing website configuration.');
@@ -3642,7 +3675,7 @@ export default function AdminPanel() {
                 <span className="text-[11px] text-gray-500">Initiate your inventory by clicking 'Add New Program'.</span>
               </div>
             ) : (
-              <div className="bg-black/40 border border-purple-950/20 rounded-[2rem] overflow-hidden shadow-xl">
+              <div className="bg-black/40 border border-purple-950/20 rounded-xl overflow-hidden shadow-xl">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm whitespace-nowrap">
                     <thead className="bg-zinc-950 text-gray-400 text-[10px] font-black uppercase tracking-widest border-b border-purple-950/30">
@@ -3889,7 +3922,7 @@ export default function AdminPanel() {
                 <span className="text-[11px] text-gray-500">Insert the first session block by clicking "Add New Session" at the top corner.</span>
               </div>
             ) : (
-              <div className="bg-black/40 border border-purple-950/20 rounded-[2rem] overflow-hidden shadow-xl">
+              <div className="bg-black/40 border border-purple-950/20 rounded-xl overflow-hidden shadow-xl">
                 <div className="overflow-x-auto relative">
                   <table className="w-full text-left text-sm whitespace-nowrap">
                     <thead className="bg-[#09090b] text-gray-400 text-[10px] font-black uppercase tracking-widest border-b border-purple-950/30">
@@ -4026,7 +4059,7 @@ export default function AdminPanel() {
             ) : usersList.length === 0 ? (
               <div className="text-center py-20 text-gray-500">No registered users in Firestore. Use email or auth to generate.</div>
             ) : (
-              <div className="bg-black/40 border border-purple-950/20 rounded-[2rem] overflow-hidden shadow-xl">
+              <div className="bg-black/40 border border-purple-950/20 rounded-xl overflow-hidden shadow-xl">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm whitespace-nowrap">
                     <thead className="bg-zinc-950 text-gray-400 text-[10px] font-black uppercase tracking-widest border-b border-purple-950/30">
@@ -4149,14 +4182,14 @@ export default function AdminPanel() {
 
                 if (filteredList.length === 0) {
                   return (
-                    <div className="text-center py-20 text-gray-500 bg-zinc-900/10 border border-purple-950/10 rounded-[2rem] p-8">
+                    <div className="text-center py-20 text-gray-500 bg-zinc-900/10 border border-purple-950/10 rounded-xl p-8">
                       No matching receipt transactions found on Firestore database.
                     </div>
                   );
                 }
 
                 return (
-                  <div className="bg-black/40 border border-purple-950/20 rounded-[2rem] overflow-hidden shadow-xl">
+                  <div className="bg-black/40 border border-purple-950/20 rounded-xl overflow-hidden shadow-xl">
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-sm whitespace-nowrap">
                         <thead className="bg-zinc-950 text-gray-400 text-[10px] font-black uppercase tracking-widest border-b border-purple-950/30 font-sans">
@@ -4368,7 +4401,7 @@ export default function AdminPanel() {
                 <p className="text-gray-400 text-sm">No artworks published on Firestore yet.</p>
               </div>
             ) : (
-              <div className="bg-black/40 border border-purple-950/20 rounded-[2rem] overflow-hidden shadow-xl">
+              <div className="bg-black/40 border border-purple-950/20 rounded-xl overflow-hidden shadow-xl">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm whitespace-nowrap">
                     <thead className="bg-zinc-950 text-gray-400 text-[10px] font-black uppercase tracking-widest border-b border-purple-950/30">
@@ -4534,13 +4567,13 @@ export default function AdminPanel() {
                 <Loader2 className="w-10 h-10 text-purple-500 animate-spin" />
               </div>
             ) : storeProducts.length === 0 ? (
-              <div className="text-center py-20 bg-zinc-950/20 rounded-[2rem] border border-dashed border-purple-900/10 max-w-xl mx-auto">
+              <div className="text-center py-20 bg-zinc-950/20 rounded-xl border border-dashed border-purple-900/10 max-w-xl mx-auto">
                 <PlusCircle className="w-12 h-12 text-gray-500 mx-auto mb-3 animate-pulse" />
                 <p className="text-gray-400 font-bold">No products found in the store database</p>
                 <p className="text-xs text-gray-650 mt-1">Click the top button to seed or list your first product!</p>
               </div>
             ) : (
-              <div className="bg-zinc-950/40 border border-purple-950/20 rounded-[2.5rem] overflow-hidden">
+              <div className="bg-zinc-950/40 border border-purple-950/20 rounded-2xl overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
@@ -4652,13 +4685,13 @@ export default function AdminPanel() {
                 <Loader2 className="w-10 h-10 text-purple-500 animate-spin" />
               </div>
             ) : storePurchases.length === 0 ? (
-              <div className="text-center py-20 bg-zinc-950/20 rounded-[2rem] border border-dashed border-purple-900/10 max-w-xl mx-auto">
+              <div className="text-center py-20 bg-zinc-950/20 rounded-xl border border-dashed border-purple-900/10 max-w-xl mx-auto">
                 <Receipt className="w-12 h-12 text-gray-500 mx-auto mb-3 animate-pulse" />
                 <p className="text-gray-400 font-bold">No store receipts found</p>
                 <p className="text-xs text-gray-650 mt-1">Receipts will appear here when students request premium software subscriptions.</p>
               </div>
             ) : (
-              <div className="bg-zinc-950/40 border border-purple-950/20 rounded-[2.5rem] overflow-hidden">
+              <div className="bg-zinc-950/40 border border-purple-950/20 rounded-2xl overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
@@ -4830,13 +4863,13 @@ export default function AdminPanel() {
                 <Loader2 className="w-10 h-10 text-purple-500 animate-spin" />
               </div>
             ) : usefulResources.length === 0 ? (
-              <div className="text-center py-20 bg-zinc-950/20 rounded-[2rem] border border-dashed border-purple-900/10 max-w-xl mx-auto">
+              <div className="text-center py-20 bg-zinc-950/20 rounded-xl border border-dashed border-purple-900/10 max-w-xl mx-auto">
                 <PlusCircle className="w-12 h-12 text-gray-500 mx-auto mb-3 animate-pulse" />
                 <p className="text-gray-400 font-bold">No useful resources found</p>
                 <p className="text-xs text-gray-650 mt-1">Click the top button to add your first useful creative website link!</p>
               </div>
             ) : (
-              <div className="bg-zinc-950/40 border border-purple-950/20 rounded-[2.5rem] overflow-hidden">
+              <div className="bg-zinc-950/40 border border-purple-950/20 rounded-2xl overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
@@ -4993,13 +5026,13 @@ export default function AdminPanel() {
                     <Loader2 className="w-10 h-10 text-purple-500 animate-spin" />
                   </div>
                 ) : exerciseSubmissions.length === 0 ? (
-                  <div className="text-center py-20 bg-zinc-950/20 rounded-[2rem] border border-dashed border-purple-900/10 max-w-xl mx-auto">
+                  <div className="text-center py-20 bg-zinc-950/20 rounded-xl border border-dashed border-purple-900/10 max-w-xl mx-auto">
                     <Flame className="w-12 h-12 text-purple-500/40 mx-auto mb-4 animate-pulse" />
                     <h3 className="text-sm font-bold uppercase tracking-wider text-white">No Submissions Found</h3>
                     <p className="text-gray-400 text-xs mt-1.5">No student has submitted an active chapter exercise for review yet.</p>
                   </div>
                 ) : (
-                  <div className="bg-black/40 border border-purple-950/20 rounded-[2rem] overflow-hidden shadow-xl">
+                  <div className="bg-black/40 border border-purple-950/20 rounded-xl overflow-hidden shadow-xl">
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-sm whitespace-nowrap">
                         <thead className="bg-zinc-950 text-gray-400 text-[10px] font-black uppercase tracking-widest border-b border-purple-950/30">
@@ -5087,7 +5120,7 @@ export default function AdminPanel() {
 
             {exerciseActiveSubTab === 'configurator' && (
               <div className="space-y-6">
-                <div className="bg-zinc-950/40 border border-purple-900/10 p-6 rounded-[2rem] space-y-4">
+                <div className="bg-zinc-950/40 border border-purple-900/10 p-6 rounded-xl space-y-4">
                   <div className="flex flex-col sm:flex-row items-center gap-4">
                     <label className="text-xs font-black uppercase tracking-widest text-purple-400 whitespace-nowrap shrink-0">Select Curriculum Course:</label>
                     <select
@@ -5110,7 +5143,7 @@ export default function AdminPanel() {
                 </div>
 
                 {!selectedCourseId ? (
-                  <div className="text-center py-20 bg-zinc-950/20 rounded-[2rem] border border-dashed border-purple-900/10 max-w-xl mx-auto">
+                  <div className="text-center py-20 bg-zinc-950/20 rounded-xl border border-dashed border-purple-900/10 max-w-xl mx-auto">
                     <HelpCircle className="w-12 h-12 text-purple-500/40 mx-auto mb-4 animate-pulse" />
                     <h3 className="text-sm font-bold uppercase tracking-wider text-white">Select a Course</h3>
                     <p className="text-gray-400 text-xs mt-1.5">Choose a course above to load sessions and configure their practical exercises & evaluation criteria.</p>
@@ -5120,7 +5153,7 @@ export default function AdminPanel() {
                     <Loader2 className="w-10 h-10 text-purple-500 animate-spin" />
                   </div>
                 ) : chapters.length === 0 ? (
-                  <div className="text-center py-20 bg-zinc-950/20 rounded-[2rem] border border-dashed border-purple-900/10 max-w-xl mx-auto">
+                  <div className="text-center py-20 bg-zinc-950/20 rounded-xl border border-dashed border-purple-900/10 max-w-xl mx-auto">
                     <HelpCircle className="w-12 h-12 text-purple-500/40 mx-auto mb-4" />
                     <h3 className="text-sm font-bold uppercase tracking-wider text-white">No Sessions Exist</h3>
                     <p className="text-gray-400 text-xs mt-1.5">Create sessions in the "Course Sessions" tab first for this course.</p>
@@ -5172,11 +5205,11 @@ export default function AdminPanel() {
                     {/* Right Panel: Configurations Form */}
                     <div className="lg:col-span-7">
                       {!selectedConfigChapterId ? (
-                        <div className="p-12 text-center bg-zinc-950/20 border border-dashed border-purple-950/20 rounded-[2rem] text-xs text-gray-500 font-bold uppercase">
+                        <div className="p-12 text-center bg-zinc-950/20 border border-dashed border-purple-950/20 rounded-xl text-xs text-gray-500 font-bold uppercase">
                           Please select a session on the left to edit its practical exercise payload
                         </div>
                       ) : (
-                        <form onSubmit={(e) => handleSaveConfiguredExercise(selectedConfigChapterId, e)} className="bg-zinc-950/40 border border-purple-900/15 p-6 sm:p-8 rounded-[2rem] space-y-5 text-left">
+                        <form onSubmit={(e) => handleSaveConfiguredExercise(selectedConfigChapterId, e)} className="bg-zinc-950/40 border border-purple-900/15 p-6 sm:p-8 rounded-xl space-y-5 text-left">
                           <div className="border-b border-purple-950/20 pb-4">
                             <h3 className="font-bold text-white text-base font-sans tracking-tight">Configure Practical Exercise</h3>
                             <p className="text-[11px] text-gray-400 mt-0.5">Determine briefing media, tasks objectives, and checklist guidelines for active grading.</p>
@@ -5270,13 +5303,13 @@ export default function AdminPanel() {
                 <Loader2 className="w-10 h-10 text-purple-500 animate-spin" />
               </div>
             ) : quizzes.length === 0 ? (
-              <div className="text-center py-20 bg-zinc-950/20 rounded-[2rem] border border-dashed border-purple-900/10 max-w-xl mx-auto">
+              <div className="text-center py-20 bg-zinc-950/20 rounded-xl border border-dashed border-purple-900/10 max-w-xl mx-auto">
                 <HelpCircle className="w-12 h-12 text-gray-500 mx-auto mb-3 animate-pulse" />
                 <p className="text-gray-400 font-bold">No quizzes found</p>
                 <p className="text-xs text-gray-650 mt-1">Design an interactive NLE-style check for students! Click the top button to start.</p>
               </div>
             ) : (
-              <div className="bg-zinc-950/40 border border-purple-950/20 rounded-[2.5rem] overflow-hidden">
+              <div className="bg-zinc-950/40 border border-purple-950/20 rounded-2xl overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
@@ -5340,7 +5373,7 @@ export default function AdminPanel() {
                 <motion.div
                   initial={{ opacity: 0, scale: 0.95, y: 15 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
-                  className="relative bg-zinc-950 border border-purple-900/20 rounded-[2rem] p-8 w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-2xl z-10 text-left space-y-6"
+                  className="relative bg-zinc-950 border border-purple-900/20 rounded-xl p-8 w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-2xl z-10 text-left space-y-6"
                 >
                   <div className="flex items-center justify-between border-b border-purple-950/30 pb-4">
                     <div>
@@ -5507,7 +5540,7 @@ export default function AdminPanel() {
                 <motion.div
                   initial={{ scale: 0.95, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
-                  className="relative bg-zinc-950 border border-purple-900/35 rounded-[2rem] p-8 w-full max-w-2xl max-h-[85vh] overflow-y-auto shadow-2xl z-10 text-left space-y-6"
+                  className="relative bg-zinc-950 border border-purple-900/35 rounded-xl p-8 w-full max-w-2xl max-h-[85vh] overflow-y-auto shadow-2xl z-10 text-left space-y-6"
                 >
                   <div className="flex items-center justify-between border-b border-purple-950/30 pb-4">
                     <div>
@@ -6119,7 +6152,7 @@ export default function AdminPanel() {
                   <Loader2 className="w-10 h-10 text-purple-500 animate-spin" />
                 </div>
               ) : plans.length === 0 ? (
-                <div className="text-center py-20 bg-zinc-950/20 rounded-[2rem] border border-dashed border-purple-900/10 max-w-xl mx-auto">
+                <div className="text-center py-20 bg-zinc-950/20 rounded-xl border border-dashed border-purple-900/10 max-w-xl mx-auto">
                   <PlusCircle className="w-12 h-12 text-gray-500 mx-auto mb-3 animate-pulse" />
                   <p className="text-gray-400 font-bold">No tiers defined in plans database</p>
                   <p className="text-xs text-gray-650 mt-1">Click "Seed 3 Default Tiers" above to quickly initialize Individual, Pro, and Team packages!</p>
@@ -6131,7 +6164,7 @@ export default function AdminPanel() {
                     return (
                       <div 
                         key={p.id} 
-                        className={`bg-zinc-950/60 p-6 rounded-[2rem] border relative flex flex-col justify-between transition-all ${
+                        className={`bg-zinc-950/60 p-6 rounded-xl border relative flex flex-col justify-between transition-all ${
                           isVisible 
                             ? 'border-purple-950/20 hover:border-purple-500/30' 
                             : 'border-amber-500/20 bg-amber-950/5 opacity-80 hover:opacity-100'
@@ -6225,13 +6258,13 @@ export default function AdminPanel() {
                     <Loader2 className="w-8 h-8 text-purple-500 animate-spin" />
                   </div>
                 ) : planPurchases.length === 0 ? (
-                  <div className="text-center py-20 bg-zinc-950/20 rounded-[2rem] border border-dashed border-purple-900/10 max-w-xl mx-auto p-8">
+                  <div className="text-center py-20 bg-zinc-950/20 rounded-xl border border-dashed border-purple-900/10 max-w-xl mx-auto p-8">
                     <Receipt className="w-12 h-12 text-gray-600 mx-auto mb-3" />
                     <p className="text-gray-400 font-bold">No subscription purchase receipts yet</p>
                     <p className="text-xs text-gray-500 mt-1">When users choose a plan and upload a payment receipt, the ledger items will appear here for review.</p>
                   </div>
                 ) : (
-                  <div className="bg-black/60 border border-purple-950/30 rounded-[2.5rem] p-6 overflow-hidden">
+                  <div className="bg-black/60 border border-purple-950/30 rounded-2xl p-6 overflow-hidden">
                     <div className="overflow-x-auto">
                       <table className="w-full text-left border-collapse">
                         <thead>
@@ -6366,7 +6399,7 @@ export default function AdminPanel() {
                 <Loader2 className="w-8 h-8 text-purple-500 animate-spin" />
               </div>
             ) : heroVideos.length === 0 ? (
-              <div className="text-center py-20 bg-zinc-950/40 rounded-[2rem] border border-dashed border-purple-900/20 max-w-xl mx-auto px-6">
+              <div className="text-center py-20 bg-zinc-950/40 rounded-xl border border-dashed border-purple-900/20 max-w-xl mx-auto px-6">
                 <Video className="w-12 h-12 text-purple-500/40 mx-auto mb-4" />
                 <h3 className="text-lg font-bold text-white mb-2">No background videos listed</h3>
                 <p className="text-gray-400 text-xs max-w-sm mx-auto mb-6">
@@ -6385,7 +6418,7 @@ export default function AdminPanel() {
             ) : (
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 {/* Active Video Live Preview */}
-                <div className="lg:col-span-1 bg-zinc-950/60 border border-purple-950/20 p-6 rounded-[2rem] flex flex-col justify-between space-y-6">
+                <div className="lg:col-span-1 bg-zinc-950/60 border border-purple-950/20 p-6 rounded-xl flex flex-col justify-between space-y-6">
                   <div>
                     <h3 className="text-sm font-bold text-purple-400 uppercase tracking-widest mb-1">Live Monitor</h3>
                     <h2 className="text-xl font-black text-white">Active Background Video</h2>
@@ -6533,7 +6566,7 @@ export default function AdminPanel() {
                 <Loader2 className="w-8 h-8 text-purple-500 animate-spin" />
               </div>
             ) : (
-              <form onSubmit={handleSettingsSubmit} className="space-y-6 bg-black/60 border border-purple-950/30 p-8 sm:p-10 rounded-[2.5rem] relative overflow-hidden">
+              <form onSubmit={handleSettingsSubmit} className="space-y-6 bg-black/60 border border-purple-950/30 p-8 sm:p-10 rounded-2xl relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-24 h-24 bg-purple-600/10 rounded-full blur-2xl pointer-events-none" />
 
                 <div className="space-y-5">
@@ -6597,35 +6630,35 @@ export default function AdminPanel() {
                     </h3>
                     <p className="text-[10px] text-gray-500 leading-normal">Configure which sections should act as "Coming Soon" and customize their presentation overlay text:</p>
 
-                    {/* PREMIUM PLANS */}
+                    {/* COMMUNITY HUB & CREATOR LOUNGES */}
                     <div className="bg-zinc-950/40 border border-purple-950/10 p-5 rounded-2xl space-y-3">
                       <div className="flex items-center justify-between">
                         <div className="space-y-0.5">
-                          <label className="text-[10px] font-black text-white uppercase tracking-wider block">Premium Sub Plans Page</label>
-                          <span className="text-[9px] text-gray-500 block">Controls visibility of the Plans/Pricing page.</span>
+                          <label className="text-[10px] font-black text-white uppercase tracking-wider block">Community Hub & Creator Lounges (/community)</label>
+                          <span className="text-[9px] text-gray-500 block">Controls public visibility of the entire Community section (chat, livestreams, challenges, vault).</span>
                         </div>
                         <div className="flex items-center gap-3">
-                          {websiteSettings.isPlansComingSoon !== false ? (
-                            <span className="px-2 py-0.5 rounded-lg bg-amber-950/30 border border-amber-500/20 text-amber-500 text-[9px] font-bold uppercase tracking-wider">🔒 Coming Soon</span>
+                          {!websiteSettings.isCommunityVisible ? (
+                            <span className="px-2 py-0.5 rounded-lg bg-amber-950/30 border border-amber-500/20 text-amber-500 text-[9px] font-bold uppercase tracking-wider">🔒 Hidden / Coming Soon</span>
                           ) : (
                             <span className="px-2 py-0.5 rounded-lg bg-green-950/40 border border-green-500/20 text-green-400 text-[9px] font-bold uppercase tracking-wider">✅ Section Active</span>
                           )}
                           <input
                             type="checkbox"
-                            checked={websiteSettings.isPlansComingSoon !== false}
-                            onChange={(e) => setWebsiteSettings({ ...websiteSettings, isPlansComingSoon: e.target.checked })}
+                            checked={websiteSettings.isCommunityVisible === true}
+                            onChange={(e) => setWebsiteSettings({ ...websiteSettings, isCommunityVisible: e.target.checked })}
                             className="w-4 h-4 text-purple-600 bg-zinc-950 border-purple-950/30 rounded focus:ring-purple-500 cursor-pointer accent-purple-600"
                           />
                         </div>
                       </div>
                       <div className="text-[10px] text-gray-400 italic font-medium leading-relaxed bg-zinc-950/20 px-3 py-1.5 rounded-lg border border-white/5">
-                        Status: {websiteSettings.isPlansComingSoon !== false ? 'The Category page is hidden behind a Coming Soon overlay. Input text is active below:' : 'Live! Content list is visible and accessible.'}
+                        Status: {!websiteSettings.isCommunityVisible ? 'The Community page is hidden from public visitors and students behind a launch teaser. Administrators can preview anytime.' : 'Live! The Community section is accessible in the navbar and public to students.'}
                       </div>
                       <input
                         type="text"
-                        placeholder="Plans Coming Soon Custom Text..."
-                        value={websiteSettings.plansComingSoonText || ''}
-                        onChange={(e) => setWebsiteSettings({ ...websiteSettings, plansComingSoonText: e.target.value })}
+                        placeholder="Community Coming Soon Custom Text..."
+                        value={websiteSettings.communityComingSoonText || ''}
+                        onChange={(e) => setWebsiteSettings({ ...websiteSettings, communityComingSoonText: e.target.value })}
                         className="w-full bg-zinc-950 border border-purple-950/20 rounded-lg px-3 py-2 text-xs text-gray-300 focus:outline-none focus:border-purple-500"
                       />
                     </div>
@@ -6904,7 +6937,7 @@ export default function AdminPanel() {
                 <Loader2 className="w-8 h-8 text-purple-500 animate-spin" />
               </div>
             ) : (
-              <div className="bg-black/60 border border-purple-950/30 rounded-[2.5rem] p-6 overflow-hidden">
+              <div className="bg-black/60 border border-purple-950/30 rounded-2xl p-6 overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
@@ -7047,7 +7080,7 @@ export default function AdminPanel() {
                 </p>
               </div>
             ) : (
-              <div className="bg-black/40 border border-purple-950/30 rounded-[2rem] overflow-hidden shadow-2xl backdrop-blur-md">
+              <div className="bg-black/40 border border-purple-950/30 rounded-xl overflow-hidden shadow-2xl backdrop-blur-md">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
@@ -7216,7 +7249,7 @@ export default function AdminPanel() {
 
               {/* Edit / Configuration detail workspace */}
               <div className="lg:col-span-8">
-                <form onSubmit={handleSaveRegionSettings} className="bg-black/60 border border-purple-950/30 rounded-[2.5rem] p-8 space-y-8 text-left">
+                <form onSubmit={handleSaveRegionSettings} className="bg-black/60 border border-purple-950/30 rounded-2xl p-8 space-y-8 text-left">
                   <div className="border-b border-purple-950/20 pb-5">
                     <h2 className="text-xl font-bold text-white tracking-tight">
                       {selectedAdminRegionId ? `Region: ${regionForm.name || selectedAdminRegionId}` : 'Create Brand New Region Workspace'}
@@ -7959,10 +7992,70 @@ export default function AdminPanel() {
 
         {/* TAB 18: COMMUNITY CONTROL COMMAND CENTER */}
         {activeTab === 'community-control' && (
-          <AdminCommunityManager
-            showToast={showToast}
-            askConfirmation={askConfirmation}
-          />
+          <div className="space-y-6">
+            {/* Community Section Visibility & Quick Controls Banner */}
+            <div className={`p-5 rounded-2xl border transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-4 ${
+              !websiteSettings.isCommunityVisible
+                ? 'bg-amber-950/20 border-amber-500/30'
+                : 'bg-zinc-950/60 border-purple-900/30'
+            }`}>
+              <div className="flex items-center gap-3">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                  !websiteSettings.isCommunityVisible
+                    ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                    : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                }`}>
+                  {!websiteSettings.isCommunityVisible ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h4 className="text-sm font-bold text-white">Global Community Section Status:</h4>
+                    <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${
+                      !websiteSettings.isCommunityVisible
+                        ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                        : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                    }`}>
+                      {!websiteSettings.isCommunityVisible ? 'Hidden (Private Prep Mode)' : 'Public & Live to Students'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-gray-400 mt-0.5">
+                    {!websiteSettings.isCommunityVisible
+                      ? 'The /community route and navbar link are hidden from visitors and non-admin students. Administrators can preview anytime.'
+                      : 'The /community hub is public and accessible in navbar for all students and visitors.'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 w-full md:w-auto justify-end">
+                <button
+                  type="button"
+                  onClick={handleToggleCommunitySectionVisibility}
+                  className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
+                    !websiteSettings.isCommunityVisible
+                      ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20'
+                      : 'bg-amber-600 hover:bg-amber-500 text-white shadow-lg shadow-amber-600/20'
+                  }`}
+                >
+                  {!websiteSettings.isCommunityVisible ? (
+                    <>
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>Make Community Live</span>
+                    </>
+                  ) : (
+                    <>
+                      <EyeOff className="w-3.5 h-3.5" />
+                      <span>Hide Community Section</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <AdminCommunityManager
+              showToast={showToast}
+              askConfirmation={askConfirmation}
+            />
+          </div>
         )}
 
       </main>
@@ -8076,7 +8169,7 @@ export default function AdminPanel() {
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="relative bg-zinc-950 border border-purple-900/20 rounded-[2.5rem] p-8 w-full max-w-2xl shadow-2xl overflow-hidden z-10 text-left max-h-[90vh] overflow-y-auto font-sans text-white"
+              className="relative bg-zinc-950 border border-purple-900/20 rounded-2xl p-8 w-full max-w-2xl shadow-2xl overflow-hidden z-10 text-left max-h-[90vh] overflow-y-auto font-sans text-white"
             >
               <div className="flex items-center justify-between mb-6">
                 <div>
@@ -8364,7 +8457,7 @@ export default function AdminPanel() {
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="relative bg-zinc-950 border border-purple-900/20 rounded-[2.5rem] p-8 w-full max-w-lg shadow-2xl overflow-hidden z-10 text-left max-h-[90vh] overflow-y-auto"
+              className="relative bg-zinc-950 border border-purple-900/20 rounded-2xl p-8 w-full max-w-lg shadow-2xl overflow-hidden z-10 text-left max-h-[90vh] overflow-y-auto"
             >
               <div className="flex items-center justify-between mb-6">
                 <div>
@@ -8490,7 +8583,7 @@ export default function AdminPanel() {
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="relative bg-zinc-950 border border-purple-900/20 rounded-[2.5rem] p-8 w-full max-w-xl shadow-2xl overflow-hidden z-10 text-left max-h-[90vh] overflow-y-auto"
+              className="relative bg-zinc-950 border border-purple-900/20 rounded-2xl p-8 w-full max-w-xl shadow-2xl overflow-hidden z-10 text-left max-h-[90vh] overflow-y-auto"
             >
               <div className="flex items-center justify-between mb-4">
                 <div>
@@ -8776,7 +8869,7 @@ export default function AdminPanel() {
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="relative bg-zinc-950 border border-purple-900/20 rounded-[2.5rem] p-8 w-full max-w-xl shadow-2xl overflow-hidden z-10 text-left max-h-[90vh] overflow-y-auto"
+              className="relative bg-zinc-950 border border-purple-900/20 rounded-2xl p-8 w-full max-w-xl shadow-2xl overflow-hidden z-10 text-left max-h-[90vh] overflow-y-auto"
             >
               <div className="flex items-center justify-between mb-4">
                 <div>
@@ -9016,7 +9109,7 @@ export default function AdminPanel() {
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="relative bg-zinc-950 border border-purple-900/20 rounded-[2.5rem] p-8 w-full max-w-lg shadow-2xl overflow-hidden z-10 text-left max-h-[90vh] overflow-y-auto"
+              className="relative bg-zinc-950 border border-purple-900/20 rounded-2xl p-8 w-full max-w-lg shadow-2xl overflow-hidden z-10 text-left max-h-[90vh] overflow-y-auto"
             >
               <div className="flex items-center justify-between mb-6">
                 <div>
@@ -9216,7 +9309,7 @@ export default function AdminPanel() {
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="relative bg-zinc-950 border border-purple-900/20 rounded-[2.5rem] p-8 w-full max-w-lg shadow-2xl overflow-hidden z-10 text-left max-h-[90vh] overflow-y-auto"
+              className="relative bg-zinc-950 border border-purple-900/20 rounded-2xl p-8 w-full max-w-lg shadow-2xl overflow-hidden z-10 text-left max-h-[90vh] overflow-y-auto"
             >
               <div className="flex items-center justify-between mb-6">
                 <div>
@@ -9353,7 +9446,7 @@ export default function AdminPanel() {
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="relative bg-zinc-950 border border-purple-900/20 rounded-[2.5rem] p-8 w-full max-w-lg shadow-2xl overflow-hidden z-10 text-left max-h-[90vh] overflow-y-auto"
+              className="relative bg-zinc-950 border border-purple-900/20 rounded-2xl p-8 w-full max-w-lg shadow-2xl overflow-hidden z-10 text-left max-h-[90vh] overflow-y-auto"
             >
               <div className="flex items-center justify-between mb-6">
                 <div>
@@ -9472,7 +9565,7 @@ export default function AdminPanel() {
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="relative bg-zinc-950 border border-purple-900/20 rounded-[2.5rem] p-8 w-full max-w-lg shadow-2xl overflow-hidden z-10 text-left max-h-[90vh] overflow-y-auto"
+              className="relative bg-zinc-950 border border-purple-900/20 rounded-2xl p-8 w-full max-w-lg shadow-2xl overflow-hidden z-10 text-left max-h-[90vh] overflow-y-auto"
             >
               <div className="flex items-center justify-between mb-6">
                 <div>
@@ -9643,7 +9736,7 @@ export default function AdminPanel() {
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="relative bg-zinc-950 border border-purple-900/20 rounded-[2.5rem] p-8 w-full max-w-lg shadow-2xl overflow-hidden z-10 text-left"
+              className="relative bg-zinc-950 border border-purple-900/20 rounded-2xl p-8 w-full max-w-lg shadow-2xl overflow-hidden z-10 text-left"
             >
               <div className="flex items-center justify-between mb-6">
                 <div>
@@ -9721,7 +9814,7 @@ export default function AdminPanel() {
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="relative bg-zinc-950 border border-purple-900/20 rounded-[2.5rem] p-8 w-full max-w-lg shadow-2xl overflow-y-auto max-h-[90vh] z-10 text-left"
+              className="relative bg-zinc-950 border border-purple-900/20 rounded-2xl p-8 w-full max-w-lg shadow-2xl overflow-y-auto max-h-[90vh] z-10 text-left"
             >
               <div className="flex items-center justify-between mb-6">
                 <div>
@@ -9898,7 +9991,7 @@ export default function AdminPanel() {
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="relative bg-zinc-950 border border-purple-900/20 rounded-[2rem] p-8 w-full max-w-md shadow-2xl overflow-hidden z-10 text-left"
+              className="relative bg-zinc-950 border border-purple-900/20 rounded-xl p-8 w-full max-w-md shadow-2xl overflow-hidden z-10 text-left"
             >
               <h3 className="text-xl font-bold text-white mb-2 tracking-tight">
                 {confirmDialog.title}
@@ -10002,7 +10095,7 @@ export default function AdminPanel() {
                 initial={{ scale: 0.9, y: 15 }}
                 animate={{ scale: 1, y: 0 }}
                 exit={{ scale: 0.9, y: 15 }}
-                className="relative bg-zinc-950 border border-white/5 rounded-[2rem] p-3 shadow-2xl overflow-hidden max-w-4xl max-h-[80vh] flex items-center justify-center"
+                className="relative bg-zinc-950 border border-white/5 rounded-xl p-3 shadow-2xl overflow-hidden max-w-4xl max-h-[80vh] flex items-center justify-center"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="overflow-auto max-h-[72vh] flex items-center justify-center">
@@ -10039,7 +10132,7 @@ export default function AdminPanel() {
               initial={{ scale: 0.95, y: 15 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.95, y: 15 }}
-              className="bg-zinc-950 border border-purple-900/40 rounded-[2.5rem] w-full max-w-2xl p-8 space-y-6 shadow-2xl overflow-hidden text-left relative"
+              className="bg-zinc-950 border border-purple-900/40 rounded-2xl w-full max-w-2xl p-8 space-y-6 shadow-2xl overflow-hidden text-left relative"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Header */}
@@ -10210,7 +10303,7 @@ export default function AdminPanel() {
               initial={{ scale: 0.95, y: 15 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.95, y: 15 }}
-              className="bg-zinc-950 border border-purple-900/40 rounded-[2.5rem] w-full max-w-lg p-8 space-y-6 shadow-2xl overflow-hidden text-left relative z-10"
+              className="bg-zinc-950 border border-purple-900/40 rounded-2xl w-full max-w-lg p-8 space-y-6 shadow-2xl overflow-hidden text-left relative z-10"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex justify-between items-start">
@@ -10365,7 +10458,7 @@ export default function AdminPanel() {
               initial={{ scale: 0.95, y: 15 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.95, y: 15 }}
-              className="bg-zinc-950 border border-purple-900/40 rounded-[2.5rem] w-full max-w-lg p-8 space-y-6 shadow-2xl overflow-hidden text-left relative z-10"
+              className="bg-zinc-950 border border-purple-900/40 rounded-2xl w-full max-w-lg p-8 space-y-6 shadow-2xl overflow-hidden text-left relative z-10"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex justify-between items-start">

@@ -1,0 +1,9 @@
+# Robots.txt for Cutscene
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /profile
+
+# Sitemap
+Sitemap: https://cutscene.vercel.app/sitemap.xml

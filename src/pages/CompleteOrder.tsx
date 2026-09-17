@@ -380,7 +380,7 @@ export default function CompleteOrder() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Main Form Fields (Left 8 columns on desktop) */}
           <div className="lg:col-span-7 space-y-8">
-            <div className="p-8 md:p-10 bg-zinc-950/40 border border-purple-900/20 rounded-[2rem] shadow-2xl relative overflow-hidden backdrop-blur-md">
+            <div className="p-8 md:p-10 bg-zinc-950/40 border border-purple-900/20 rounded-xl shadow-2xl relative overflow-hidden backdrop-blur-md">
               <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-purple-600 via-purple-500 to-purple-800" />
               
               {/* Step indicator pipeline */}
@@ -726,7 +726,7 @@ export default function CompleteOrder() {
 
           {/* Offer Summary Card (Right 5 columns on desktop) */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="bg-zinc-950 border border-purple-900/20 rounded-[2rem] p-8 overflow-hidden relative shadow-2xl">
+            <div className="bg-zinc-950 border border-purple-900/20 rounded-xl p-8 overflow-hidden relative shadow-2xl">
               <div className="absolute top-0 right-0 w-32 h-32 bg-purple-600/10 rounded-full blur-2xl" />
               
               <h3 className="text-xs font-mono font-black text-purple-400 uppercase tracking-widest mb-6">
@@ -820,7 +820,7 @@ export default function CompleteOrder() {
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="bg-zinc-950 border border-purple-500/20 p-8 md:p-10 rounded-[2.5rem] text-center max-w-md w-full shadow-2xl relative overflow-hidden"
+              className="bg-zinc-950 border border-purple-500/20 p-8 md:p-10 rounded-2xl text-center max-w-md w-full shadow-2xl relative overflow-hidden"
             >
               <div className="absolute top-0 inset-x-0 h-1.5 bg-emerald-500" />
               

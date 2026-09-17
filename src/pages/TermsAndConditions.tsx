@@ -20,7 +20,7 @@ export default function TermsAndConditions() {
         </button>
 
         <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-purple-900/30 rounded-full border border-purple-500/30 text-purple-400 text-sm font-bold mb-6">
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-purple-900/30 rounded-md border border-purple-500/30 text-purple-400 text-sm font-bold mb-6">
             <FileText className="w-4 h-4" />
             Legal Documentation
           </div>
@@ -34,7 +34,7 @@ export default function TermsAndConditions() {
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-zinc-950/60 border border-purple-900/30 p-8 md:p-12 rounded-[2rem] shadow-2xl relative overflow-hidden backdrop-blur-md space-y-8"
+          className="bg-zinc-950/60 border border-purple-900/30 p-8 md:p-12 rounded-xl shadow-2xl relative overflow-hidden backdrop-blur-md space-y-8"
         >
           <div className="absolute top-0 right-0 w-64 h-64 bg-purple-500/5 rounded-full blur-3xl pointer-events-none" />
 

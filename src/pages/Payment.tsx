@@ -454,7 +454,7 @@ export default function Payment() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -20 }}
-                  className="bg-zinc-950 border border-purple-900/30 rounded-[2.5rem] p-10 shadow-2xl shadow-purple-900/5"
+                  className="bg-zinc-950 border border-purple-900/30 rounded-2xl p-10 shadow-2xl shadow-purple-900/5"
                 >
                   <AuthFlow 
                     onSuccess={() => {}}
@@ -469,7 +469,7 @@ export default function Payment() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -20 }}
-                  className="bg-zinc-950 border border-purple-900/30 rounded-[2.5rem] p-10 shadow-xl"
+                  className="bg-zinc-950 border border-purple-900/30 rounded-2xl p-10 shadow-xl"
                 >
                   <h2 className="text-2xl font-bold mb-6 flex items-center gap-3 text-white">
                     <CheckCircle2 className="w-7 h-7 text-purple-500" />
@@ -560,7 +560,7 @@ export default function Payment() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -20 }}
-                  className="bg-zinc-950 border border-purple-900/30 rounded-[2.5rem] p-10 text-left relative"
+                  className="bg-zinc-950 border border-purple-900/30 rounded-2xl p-10 text-left relative"
                 >
                   <div className="flex items-center justify-between mb-8">
                     <h2 className="text-2xl font-bold flex items-center gap-2 text-white">
@@ -818,7 +818,7 @@ export default function Payment() {
                 transition: { type: "spring", damping: 25, stiffness: 120 }
               }}
               exit={{ opacity: 0, y: 20, scale: 0.95 }}
-              className="bg-zinc-950 border border-purple-500/20 rounded-[2.5rem] p-10 max-w-md w-full relative z-10 text-center space-y-6 shadow-[0_25px_60px_-15px_rgba(147,51,234,0.3)] overflow-hidden"
+              className="bg-zinc-950 border border-purple-500/20 rounded-2xl p-10 max-w-md w-full relative z-10 text-center space-y-6 shadow-[0_25px_60px_-15px_rgba(147,51,234,0.3)] overflow-hidden"
             >
               {/* Premium Top Light Flare */}
               <div className="absolute top-0 left-0 right-0 h-40 bg-gradient-to-b from-purple-500/10 via-transparent to-transparent pointer-events-none" />

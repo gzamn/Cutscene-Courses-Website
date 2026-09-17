@@ -9,6 +9,7 @@ import {
   addDoc, deleteDoc, serverTimestamp, updateProfile, updateEmail, updatePassword 
 } from '../firebase';
 import { ImageUploader } from '../components/ImageUploader';
+import { DirectBunnyUploader } from '../components/DirectBunnyUploader';
 import { 
   User, Mail, Lock, Camera, CheckCircle2, AlertCircle, Loader2, Upload, Eye, EyeOff, 
   Grid, Play, Film, Award, Heart, Share2, Plus, Edit3, ExternalLink, Trash2, 
@@ -533,7 +534,7 @@ export default function Profile() {
       return;
     }
     if (!postForm.mediaUrl && !postForm.videoUrl) {
-      toast.warning('Please provide an image cover or video link.');
+      toast.warning('Please drag & drop or upload your media file first.');
       return;
     }
 
@@ -760,7 +761,7 @@ export default function Profile() {
         {/* CUSTOMIZABLE GRADIENT HERO PROFILE BOX                                     */}
         {/* ========================================================================= */}
         <div 
-          className="bg-zinc-950/80 border border-white/10 rounded-[2.5rem] p-6 sm:p-10 mb-10 shadow-2xl backdrop-blur-xl relative overflow-hidden transition-all duration-500"
+          className="bg-zinc-950/80 border border-white/10 rounded-2xl p-6 sm:p-10 mb-10 shadow-2xl backdrop-blur-xl relative overflow-hidden transition-all duration-500"
           style={{
             borderColor: `${themeGradient.color1}33`
           }}
@@ -2040,87 +2041,71 @@ export default function Profile() {
               </div>
 
               <form onSubmit={handleCreatePost} className="space-y-4">
+                {/* DIRECT DRAG & DROP / CLICK UPLOAD IN COORDINATION WITH BUNNY */}
+                <div>
+                  <DirectBunnyUploader
+                    label={createContentType === 'reel' ? 'Video File (Drag & Drop or Click)' : 'Upload Artwork or Video File'}
+                    hint={createContentType === 'reel'
+                      ? 'Drop your .mp4, .mov, or .webm video reel directly to Bunny CDN'
+                      : 'Drop your high-res artwork (.png, .jpg, .webp) or short video clip'}
+                    mediaUrl={createContentType === 'reel' ? postForm.videoUrl : (postForm.mediaType === 'video' ? postForm.videoUrl : postForm.mediaUrl)}
+                    thumbnailUrl={postForm.mediaUrl}
+                    accept={createContentType === 'reel' ? 'video' : 'both'}
+                    maxSizeMB={150}
+                    onMediaChange={(url, thumb, meta) => {
+                      if (createContentType === 'reel') {
+                        setPostForm(prev => ({
+                          ...prev,
+                          videoUrl: url,
+                          mediaUrl: thumb || prev.mediaUrl || url,
+                          mediaType: 'video'
+                        }));
+                      } else {
+                        const isVid = meta?.type === 'video' || /\.(mp4|mov|webm|mkv)$/i.test(url);
+                        setPostForm(prev => ({
+                          ...prev,
+                          mediaType: isVid ? 'video' : 'image',
+                          videoUrl: isVid ? url : '',
+                          mediaUrl: isVid ? (thumb || 'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=800') : url
+                        }));
+                      }
+                    }}
+                  />
+                </div>
+
                 <div>
                   <label className="block text-[10px] font-mono font-bold uppercase tracking-wider text-purple-400 mb-1">
-                    {createContentType === 'reel' ? 'Reel Title' : 'Project Title'}
+                    {createContentType === 'reel' ? 'Reel Title *' : 'Post Title *'}
                   </label>
                   <input
                     type="text"
                     required
                     value={postForm.title}
                     onChange={(e) => setPostForm({ ...postForm, title: e.target.value })}
-                    placeholder={createContentType === 'reel' ? 'e.g. 2026 Showreel & Motion Cuts' : 'e.g. Cyberpunk Poster Artwork'}
+                    placeholder={createContentType === 'reel' ? 'e.g. Cyberpunk 2026 Showreel // Motion Cut' : 'e.g. Neo-Tokyo Concept Art Still'}
                     className="w-full bg-black border border-purple-900/30 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-purple-500"
                   />
                 </div>
 
-                {createContentType === 'reel' && (
-                  <div className="p-3.5 bg-purple-950/20 border border-purple-900/40 rounded-2xl space-y-2">
-                    <label className="block text-[10px] font-mono font-bold uppercase tracking-wider text-pink-400">
-                      🎬 Video Stream Link (YouTube / Vimeo / Direct MP4)
-                    </label>
-                    <input
-                      type="url"
-                      required={createContentType === 'reel'}
-                      value={postForm.videoUrl}
-                      onChange={(e) => setPostForm({ ...postForm, videoUrl: e.target.value, mediaType: 'video' })}
-                      placeholder="https://www.youtube.com/watch?v=... or https://vimeo.com/..."
-                      className="w-full bg-black border border-pink-900/40 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none font-mono focus:ring-1 focus:ring-pink-500"
-                    />
-                    <p className="text-[10px] text-gray-400">
-                      This will be playable directly in your portfolio with a play button overlay.
-                    </p>
-                  </div>
-                )}
-
-                <ImageUploader
-                  label={createContentType === 'reel' ? 'Video Cover / Thumbnail Art' : 'Cover Image / Artwork'}
-                  value={postForm.mediaUrl}
-                  onChange={(url) => setPostForm({ ...postForm, mediaUrl: url })}
-                  helperText={createContentType === 'reel' ? 'Thumbnail shown in your Reels grid before playback.' : 'Primary image card displayed on your portfolio grid.'}
-                />
-
-                {createContentType === 'post' && (
-                  <div>
-                    <label className="block text-[10px] font-mono font-bold uppercase tracking-wider text-purple-400 mb-1">
-                      Optional Video Stream Link (YouTube / Vimeo)
-                    </label>
-                    <input
-                      type="url"
-                      value={postForm.videoUrl}
-                      onChange={(e) => setPostForm({ ...postForm, videoUrl: e.target.value, mediaType: e.target.value ? 'video' : 'image' })}
-                      placeholder="e.g. https://www.youtube.com/watch?v=..."
-                      className="w-full bg-black border border-purple-900/30 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none font-mono"
-                    />
-                  </div>
-                )}
-
                 <div>
-                  <label className="block text-[10px] font-mono font-bold uppercase tracking-wider text-purple-400 mb-1">External Project Link (Optional)</label>
-                  <input
-                    type="url"
-                    value={postForm.externalUrl}
-                    onChange={(e) => setPostForm({ ...postForm, externalUrl: e.target.value })}
-                    placeholder="e.g. https://behance.net/... or https://artstation.com/..."
-                    className="w-full bg-black border border-purple-900/30 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none font-mono"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-mono font-bold uppercase tracking-wider text-purple-400 mb-1">Caption / Project Breakdown</label>
+                  <label className="block text-[10px] font-mono font-bold uppercase tracking-wider text-purple-400 mb-1">
+                    Caption / Notes (Optional)
+                  </label>
                   <textarea
-                    rows={3}
+                    rows={2}
                     value={postForm.caption}
                     onChange={(e) => setPostForm({ ...postForm, caption: e.target.value })}
-                    placeholder="Describe your workflow, concept, techniques, and narrative used..."
-                    className="w-full bg-black border border-purple-900/30 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none"
+                    placeholder="Short description, sound design credits, render thoughts..."
+                    className="w-full bg-black border border-purple-900/30 rounded-xl px-4 py-2 text-xs text-white focus:outline-none resize-none"
                   />
                 </div>
 
-                {/* Software Used */}
+                {/* Software / Tools Used */}
                 <div>
-                  <label className="block text-[10px] font-mono font-bold uppercase tracking-wider text-purple-400 mb-2">Software Used</label>
-                  <div className="flex flex-wrap gap-2">
+                  <label className="block text-[10px] font-mono font-bold uppercase tracking-wider text-purple-400 mb-1.5">
+                    Software Used (Optional)
+                  </label>
+                  <div className="flex flex-wrap gap-1.5">
                     {AVAILABLE_SOFTWARE.map(soft => {
                       const isSelected = postForm.software.includes(soft);
                       return (
@@ -2135,7 +2120,7 @@ export default function Profile() {
                                 : [...prev.software, soft]
                             }));
                           }}
-                          className={`px-2.5 py-1 rounded-lg text-xs font-mono transition-all cursor-pointer ${
+                          className={`px-2 py-0.5 rounded-lg text-[11px] font-mono transition-all cursor-pointer ${
                             isSelected
                               ? 'bg-purple-600 text-white'
                               : 'bg-zinc-900 text-gray-400 hover:text-white border border-purple-900/20'

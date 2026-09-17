@@ -122,7 +122,7 @@ export default function Courses() {
             <div className="w-12 h-12 border-4 border-purple-600 border-t-transparent rounded-full animate-spin" />
           </div>
         ) : courses.length === 0 ? (
-          <div className="text-center py-20 bg-zinc-950/30 rounded-[2.5rem] border border-dashed border-purple-900/20 max-w-4xl mx-auto">
+          <div className="text-center py-20 bg-zinc-950/30 rounded-2xl border border-dashed border-purple-900/20 max-w-4xl mx-auto">
             <p className="text-gray-400 text-lg mb-2">No courses available yet</p>
             <p className="text-gray-500 text-sm">Please add courses from the Firebase Console dashboard.</p>
           </div>
@@ -139,7 +139,7 @@ export default function Courses() {
                   y: { delay: i * 0.1, duration: 0.4 },
                   scale: { duration: 0.2, ease: "easeOut" }
                 }}
-                className="bg-zinc-950 border border-purple-900/20 rounded-[2rem] overflow-hidden flex flex-col group h-full shadow-xl hover:shadow-[0_0_30px_rgba(147,51,234,0.15)] transition-all duration-300"
+                className="bg-zinc-950 border border-purple-900/20 rounded-xl overflow-hidden flex flex-col group h-full shadow-xl hover:shadow-[0_0_30px_rgba(147,51,234,0.15)] transition-all duration-300"
               >
                 <div 
                   onClick={() => !course.isComingSoon && handleOpenSoftwareModal(course, 'details')} 
@@ -161,7 +161,7 @@ export default function Courses() {
                   )}
                   {!course.isComingSoon && (
                     <div className="absolute top-4 left-4 flex flex-col gap-1.5 items-start">
-                      <span className={`px-3 py-1 text-[10px] font-bold rounded-full uppercase tracking-wider backdrop-blur-md ${
+                      <span className={`px-3 py-1 text-[10px] font-bold rounded-md uppercase tracking-wider backdrop-blur-md ${
                         (course.level || '').toLowerCase() === 'beginner'
                           ? 'bg-green-500/10 border border-green-500/30 text-green-400'
                           : (course.level || '').toLowerCase() === 'advanced'

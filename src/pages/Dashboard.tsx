@@ -1542,7 +1542,7 @@ export default function Dashboard() {
 
             {/* Video Upload Section */}
             {activeTab === 'submissions' && (
-            <section className="bg-zinc-950 border border-purple-900/20 rounded-[2.5rem] p-8">
+            <section className="bg-zinc-950 border border-purple-900/20 rounded-2xl p-8">
               <h2 className="text-2xl font-bold mb-6 flex items-center gap-3">
                 <Upload className="w-6 h-6 text-purple-500" />
                 {t('dashboard.uploadTitle')}
@@ -1683,7 +1683,7 @@ export default function Dashboard() {
 
             {/* PURCHASE TRANSACTION AUDIT LOG */}
             {activeTab === 'overview' && (
-            <section className="bg-zinc-950/60 border border-purple-900/15 rounded-[2.5rem] p-8 space-y-6">
+            <section className="bg-zinc-950/60 border border-purple-900/15 rounded-2xl p-8 space-y-6">
               <div>
                 <div className="flex items-center justify-between">
                   <h2 className="text-2xl font-bold flex items-center gap-3">
@@ -1796,7 +1796,7 @@ export default function Dashboard() {
 
             {/* SOFTWARE LICENSES SECTION */}
             {activeTab === 'adobe' && (
-              <section className="bg-zinc-950 border border-purple-900/20 rounded-[2.5rem] p-8 space-y-6">
+              <section className="bg-zinc-950 border border-purple-900/20 rounded-2xl p-8 space-y-6">
                 <div>
                   <h2 className="text-xl font-bold flex items-center gap-3">
                     <Key className="w-5 h-5 text-purple-500" />
@@ -1944,7 +1944,7 @@ export default function Dashboard() {
 
             {/* Certificates */}
             {activeTab === 'certificates' && (
-            <section className="bg-zinc-950 border border-purple-900/20 rounded-[2.5rem] p-8">
+            <section className="bg-zinc-950 border border-purple-900/20 rounded-2xl p-8">
               <h2 className="text-xl font-bold mb-6 flex items-center gap-3">
                 <Trophy className="w-6 h-6 text-yellow-500" />
                 {t('dashboard.certTitle')}
@@ -1987,7 +1987,7 @@ export default function Dashboard() {
 
             {/* Quizzes and Performance */}
             {activeTab === 'quizzes' && (
-              <section className="bg-zinc-950 border border-purple-900/20 rounded-[2.5rem] p-8 space-y-8">
+              <section className="bg-zinc-950 border border-purple-900/20 rounded-2xl p-8 space-y-8">
                 <div>
                   <h2 className="text-xl font-bold flex items-center gap-3">
                     <Clock className="w-6 h-6 text-purple-500" />
@@ -2164,7 +2164,7 @@ export default function Dashboard() {
 
             {/* Latest Activity */}
             {activeTab === 'overview' && (
-            <section className="bg-zinc-950 border border-purple-900/20 rounded-[2.5rem] p-8">
+            <section className="bg-zinc-950 border border-purple-900/20 rounded-2xl p-8">
               <h2 className="text-xl font-bold mb-6 flex items-center gap-3">
                 <Clock className="w-6 h-6 text-purple-500" />
                 {t('dashboard.latestActivity')}
@@ -2219,7 +2219,7 @@ export default function Dashboard() {
               initial={{ scale: 0.95, y: 20 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.95, y: 20 }}
-              className="bg-zinc-950 border border-purple-900/30 rounded-[2rem] p-8 max-w-xl w-full shadow-2xl relative flex flex-col items-center text-center overflow-hidden"
+              className="bg-zinc-950 border border-purple-900/30 rounded-xl p-8 max-w-xl w-full shadow-2xl relative flex flex-col items-center text-center overflow-hidden"
             >
               {/* Soft Ambient Glows inside Modal */}
               <div className="absolute -top-12 -left-12 w-32 h-32 bg-purple-600/15 rounded-full blur-2xl pointer-events-none" />
@@ -2341,7 +2341,7 @@ export default function Dashboard() {
               initial={{ scale: 0.95, y: 20 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.95, y: 20 }}
-              className="bg-zinc-950 border border-yellow-500/20 rounded-[2rem] p-5 sm:p-8 max-w-2xl w-full shadow-2xl shadow-yellow-500/5 relative flex flex-col items-center text-center overflow-hidden my-4"
+              className="bg-zinc-950 border border-yellow-500/20 rounded-xl p-5 sm:p-8 max-w-2xl w-full shadow-2xl shadow-yellow-500/5 relative flex flex-col items-center text-center overflow-hidden my-4"
             >
               {/* Soft Ambient Gold/Purple Glows inside Modal */}
               <div className="absolute -top-12 -left-12 w-36 h-36 bg-yellow-500/5 rounded-full blur-3xl pointer-events-none" />

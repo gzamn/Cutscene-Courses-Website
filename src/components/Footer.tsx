@@ -34,16 +34,16 @@ export default function Footer() {
             <h3 className="text-white font-semibold mb-4">Connect</h3>
             <div className="flex flex-col gap-6">
               <div className="flex gap-4">
-                <a href="mailto:cutscenedz@gmail.com" className="p-2 bg-gray-900 rounded-full text-gray-400 hover:text-purple-400 transition-colors" title="Email">
+                <a href="mailto:cutscenedz@gmail.com" className="p-2 bg-gray-900 rounded-md text-gray-400 hover:text-purple-400 transition-colors" title="Email">
                   <Mail className="w-5 h-5" />
                 </a>
-                <a href="https://wa.me/213793193921" target="_blank" rel="noopener noreferrer" className="p-2 bg-gray-900 rounded-full text-gray-400 hover:text-purple-400 transition-colors" title="WhatsApp">
+                <a href="https://wa.me/213793193921" target="_blank" rel="noopener noreferrer" className="p-2 bg-gray-900 rounded-md text-gray-400 hover:text-purple-400 transition-colors" title="WhatsApp">
                   <MessageCircle className="w-5 h-5" />
                 </a>
-                <a href="https://www.instagram.com/cutscene.dz/" target="_blank" rel="noopener noreferrer" className="p-2 bg-gray-900 rounded-full text-gray-400 hover:text-purple-400 transition-colors" title="Instagram">
+                <a href="https://www.instagram.com/cutscene.dz/" target="_blank" rel="noopener noreferrer" className="p-2 bg-gray-900 rounded-md text-gray-400 hover:text-purple-400 transition-colors" title="Instagram">
                   <Instagram className="w-5 h-5" />
                 </a>
-                <a href="https://www.tiktok.com/@cutscenedz" target="_blank" rel="noopener noreferrer" className="p-2 bg-gray-900 rounded-full text-gray-400 hover:text-purple-400 transition-colors" title="TikTok">
+                <a href="https://www.tiktok.com/@cutscenedz" target="_blank" rel="noopener noreferrer" className="p-2 bg-gray-900 rounded-md text-gray-400 hover:text-purple-400 transition-colors" title="TikTok">
                   <Music className="w-5 h-5" />
                 </a>
               </div>
@@ -70,7 +70,7 @@ export default function Footer() {
           <div className="order-1 md:order-2">
             <Link 
               to="/support" 
-              className="inline-flex items-center gap-2 px-6 py-2.5 bg-purple-950/25 hover:bg-purple-900/30 text-gray-300 hover:text-white font-bold text-xs sm:text-sm rounded-full border border-purple-900/40 hover:border-purple-500/50 shadow-lg shadow-purple-950/50 backdrop-blur-xs transition-all uppercase tracking-wider"
+              className="inline-flex items-center gap-2 px-6 py-2.5 bg-purple-950/25 hover:bg-purple-900/30 text-gray-300 hover:text-white font-bold text-xs sm:text-sm rounded-md border border-purple-900/40 hover:border-purple-500/50 shadow-lg shadow-purple-950/50 backdrop-blur-xs transition-all uppercase tracking-wider"
               id="footer-support-link"
             >
               Want help? Contact us.

@@ -18,7 +18,7 @@ export default function Login() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="max-w-md w-full space-y-8 bg-zinc-950 p-10 rounded-[2.5rem] border border-purple-900/30 relative z-10 shadow-2xl shadow-purple-600/5"
+        className="max-w-md w-full space-y-8 bg-zinc-950 p-10 rounded-2xl border border-purple-900/30 relative z-10 shadow-2xl shadow-purple-600/5"
       >
         <div className="text-center">
           <div className="inline-flex items-center gap-2 mb-4 group">

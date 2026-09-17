@@ -508,7 +508,7 @@ export default function Store() {
             {[1, 2, 3].map((i) => (
               <div 
                 key={i} 
-                className="bg-zinc-950/40 rounded-[2.5rem] border border-purple-950/10 p-6 flex flex-col justify-between overflow-hidden shadow-2xl relative animate-pulse"
+                className="bg-zinc-950/40 rounded-2xl border border-purple-950/10 p-6 flex flex-col justify-between overflow-hidden shadow-2xl relative animate-pulse"
               >
                 <div>
                   {/* Image Skeleton */}
@@ -531,7 +531,7 @@ export default function Store() {
             ))}
           </div>
         ) : products.length === 0 ? (
-          <div className="text-center py-16 bg-zinc-950/20 rounded-[2rem] border border-dashed border-purple-900/15 max-w-md mx-auto">
+          <div className="text-center py-16 bg-zinc-950/20 rounded-xl border border-dashed border-purple-900/15 max-w-md mx-auto">
             <HelpCircle className="w-12 h-12 text-gray-500 mx-auto mb-3" />
             <p className="text-gray-400 font-bold">No items available in the Software Store right now.</p>
           </div>
@@ -555,7 +555,7 @@ export default function Store() {
                     boxShadow: '0 25px 50px -12px rgba(147, 51, 234, 0.25)'
                   }}
                   transition={{ type: "spring", stiffness: 400, damping: 25 }}
-                  className="bg-zinc-950/40 rounded-[2.5rem] border border-purple-950/25 p-6 flex flex-col justify-between overflow-hidden shadow-2xl relative group cursor-pointer"
+                  className="bg-zinc-950/40 rounded-2xl border border-purple-950/25 p-6 flex flex-col justify-between overflow-hidden shadow-2xl relative group cursor-pointer"
                 >
                   <div>
                     {/* Square Smaller Image */}
@@ -713,7 +713,7 @@ export default function Store() {
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-zinc-950 border border-purple-900/30 rounded-[2.5rem] p-8 max-w-md w-full relative"
+              className="bg-zinc-950 border border-purple-900/30 rounded-2xl p-8 max-w-md w-full relative"
             >
               <button 
                 onClick={() => setShowAuthModal(false)}
@@ -740,7 +740,7 @@ export default function Store() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-zinc-950 border border-purple-950/30 rounded-[2.5rem] p-6 sm:p-8 max-w-4xl w-full my-8 relative shadow-2xl"
+              className="bg-zinc-950 border border-purple-950/30 rounded-2xl p-6 sm:p-8 max-w-4xl w-full my-8 relative shadow-2xl"
             >
               <button
                 onClick={() => setCheckoutProduct(null)}
@@ -1185,7 +1185,7 @@ export default function Store() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-zinc-950 border border-purple-500/30 rounded-[2.5rem] p-8 max-w-lg w-full text-center relative shadow-2xl shadow-purple-950/40"
+              className="bg-zinc-950 border border-purple-500/30 rounded-2xl p-8 max-w-lg w-full text-center relative shadow-2xl shadow-purple-950/40"
             >
               <div className="w-16 h-16 bg-purple-950/50 border border-purple-500/30 rounded-full flex items-center justify-center mx-auto mb-6">
                 <CheckCircle2 className="w-10 h-10 text-purple-400 animate-pulse" />

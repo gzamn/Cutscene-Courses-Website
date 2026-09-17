@@ -189,7 +189,7 @@ export default function ProgressAnalytics({
   // Early return fallback ONLY AFTER all hooks have executed unconditionally
   if (enrolledCourses.length === 0) {
     return (
-      <section className="bg-zinc-950 border border-purple-900/20 rounded-[2.5rem] p-8 text-center space-y-4">
+      <section className="bg-zinc-950 border border-purple-900/20 rounded-2xl p-8 text-center space-y-4">
         <div className="w-12 h-12 bg-purple-500/10 border border-purple-500/20 rounded-2xl flex items-center justify-center mx-auto text-purple-400">
           <BookOpen className="w-6 h-6" />
         </div>
@@ -294,7 +294,7 @@ export default function ProgressAnalytics({
     <motion.section 
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-zinc-950 border border-purple-900/20 rounded-[2.5rem] p-8 space-y-6 shadow-xl"
+      className="bg-zinc-950 border border-purple-900/20 rounded-2xl p-8 space-y-6 shadow-xl"
     >
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-purple-900/10 pb-6">
         <div className="flex items-center gap-3">
@@ -510,7 +510,7 @@ export default function ProgressAnalytics({
                 <p className="text-[10px] text-gray-400">Keep up your daily learning momentum</p>
               </div>
             </div>
-            <div className="px-3 py-1 bg-orange-950/40 border border-orange-500/20 rounded-full text-xs font-bold text-orange-400 flex items-center gap-1">
+            <div className="px-3 py-1 bg-orange-950/40 border border-orange-500/20 rounded-md text-xs font-bold text-orange-400 flex items-center gap-1">
               <span>{streak} Day Streak</span>
             </div>
           </div>

@@ -1206,6 +1206,11 @@ export default function Community() {
                     </button>
                   );
                 })}
+                {filteredChannels.length === 0 && (
+                  <div className="px-3 py-3 text-center rounded-xl bg-purple-950/20 border border-purple-900/20 text-gray-400 text-xs font-mono">
+                    There are no channels yet
+                  </div>
+                )}
               </div>
             </div>
 
@@ -1362,7 +1367,19 @@ export default function Community() {
           {/* ========================================================================= */}
           {/* TAB 1: LIVE STREAM & MASTERCLASS                                          */}
           {/* ========================================================================= */}
-          {activeTab === 'stream' && (
+          {activeTab === 'stream' && !stream && (
+            <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-6xl mx-auto w-full">
+              <div className="py-20 text-center bg-zinc-950/60 border border-purple-900/30 rounded-3xl p-8">
+                <div className="w-14 h-14 rounded-2xl bg-purple-950/40 border border-purple-900/30 flex items-center justify-center text-purple-400 mx-auto mb-3">
+                  <Radio className="w-6 h-6" />
+                </div>
+                <h3 className="text-base font-bold text-white mb-1">There are no livestreams scheduled yet</h3>
+                <p className="text-xs text-gray-400 max-w-sm mx-auto">No live masterclasses or mentoring sessions are active right now. Check back soon for announcements!</p>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'stream' && stream && (
             <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-6xl mx-auto w-full">
               {/* Live Stream Main Cinema Player */}
               <div className="relative rounded-3xl overflow-hidden border border-purple-900/40 bg-zinc-950 shadow-2xl">
@@ -1573,7 +1590,17 @@ export default function Community() {
           {/* ========================================================================= */}
           {/* TAB 2: TEXT CHAT CHANNELS                                                 */}
           {/* ========================================================================= */}
-          {activeTab === 'chat' && (
+          {activeTab === 'chat' && !selectedChannel && (
+            <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-[#070512]">
+              <div className="w-16 h-16 rounded-2xl bg-purple-950/40 border border-purple-900/30 flex items-center justify-center text-purple-400 mb-4">
+                <MessageSquare className="w-8 h-8" />
+              </div>
+              <h3 className="text-lg font-bold text-white mb-2">There are no channels yet</h3>
+              <p className="text-sm text-gray-400 max-w-sm">No community lounges are open right now. Check back soon as our mentors open discussion rooms!</p>
+            </div>
+          )}
+
+          {activeTab === 'chat' && selectedChannel && (
             <div className="flex-1 flex flex-col h-[calc(100vh-4rem)]">
               {/* Channel Header Bar */}
               <div className="px-6 py-4 border-b border-purple-900/20 bg-zinc-950/80 backdrop-blur-md flex items-center justify-between shrink-0">
@@ -1869,6 +1896,15 @@ export default function Community() {
 
               {/* Assets Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredVaultResources.length === 0 && (
+                  <div className="col-span-full py-16 text-center bg-zinc-950/60 border border-purple-900/30 rounded-3xl p-8">
+                    <div className="w-14 h-14 rounded-2xl bg-purple-950/40 border border-purple-900/30 flex items-center justify-center text-purple-400 mx-auto mb-3">
+                      <FolderDown className="w-6 h-6" />
+                    </div>
+                    <h3 className="text-base font-bold text-white mb-1">There are no vault resources yet</h3>
+                    <p className="text-xs text-gray-400 max-w-sm mx-auto">Exclusive packs, LUTs, and project files are being curated. Check back soon!</p>
+                  </div>
+                )}
                 {filteredVaultResources.map((res) => {
                   const isSaved = savedVaultIds.includes(res.id);
                   const isAudioPlaying = activeAudioPlaying === res.id;
@@ -1997,7 +2033,19 @@ export default function Community() {
           {/* ========================================================================= */}
           {/* TAB 4: EDIT CHALLENGES & CONTESTS                                         */}
           {/* ========================================================================= */}
-          {activeTab === 'challenges' && (
+          {activeTab === 'challenges' && !challenge && (
+            <div className="p-4 sm:p-6 lg:p-8 space-y-8 max-w-6xl mx-auto w-full">
+              <div className="py-20 text-center bg-zinc-950/60 border border-purple-900/30 rounded-3xl p-8">
+                <div className="w-14 h-14 rounded-2xl bg-purple-950/40 border border-purple-900/30 flex items-center justify-center text-purple-400 mx-auto mb-3">
+                  <Trophy className="w-6 h-6" />
+                </div>
+                <h3 className="text-base font-bold text-white mb-1">There are no edit contests yet</h3>
+                <p className="text-xs text-gray-400 max-w-sm mx-auto">No editing competitions are active right now. Stay tuned for our upcoming seasonal challenges!</p>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'challenges' && challenge && (
             <div className="p-4 sm:p-6 lg:p-8 space-y-8 max-w-6xl mx-auto w-full">
               
               {/* Active Challenge Hero Card */}
