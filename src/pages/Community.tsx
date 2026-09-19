@@ -1067,10 +1067,10 @@ export default function Community() {
           `}
         >
           {/* Guild Header Banner */}
-          <div className="p-4 border-b border-purple-900/20 bg-gradient-to-b from-purple-950/30 to-transparent">
+          <div className="p-4 border-b border-purple-900/20 bg-purple-950/40">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-600 to-pink-600 flex items-center justify-center text-white shadow-lg shadow-purple-600/30">
+                <div className="w-10 h-10 rounded-2xl bg-purple-700 flex items-center justify-center text-white">
                   <Flame className="w-5 h-5" />
                 </div>
                 <div>
@@ -1132,7 +1132,7 @@ export default function Community() {
                   }}
                   className={`w-full flex items-center justify-between px-3 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
                     activeTab === 'stream'
-                      ? 'bg-gradient-to-r from-red-600/30 to-purple-600/20 border border-red-500/40 text-white shadow-lg shadow-red-600/10'
+                      ? 'bg-purple-950/80 border border-purple-500/40 text-white'
                       : 'text-gray-300 hover:text-white hover:bg-white/5'
                   }`}
                 >
@@ -1229,7 +1229,7 @@ export default function Community() {
                 }}
                 className={`w-full flex items-center justify-between px-3 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
                   activeTab === 'vault'
-                    ? 'bg-gradient-to-r from-pink-600/30 to-purple-600/20 border border-pink-500/40 text-white shadow-lg shadow-pink-600/10'
+                    ? 'bg-purple-950/80 border border-purple-500/40 text-white'
                     : 'text-gray-300 hover:text-white hover:bg-white/5'
                 }`}
               >
@@ -1263,7 +1263,7 @@ export default function Community() {
                 }}
                 className={`w-full flex items-center justify-between px-3 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
                   activeTab === 'challenges'
-                    ? 'bg-gradient-to-r from-amber-600/30 to-purple-600/20 border border-amber-500/40 text-white shadow-lg shadow-amber-600/10'
+                    ? 'bg-purple-950/80 border border-purple-500/40 text-white'
                     : 'text-gray-300 hover:text-white hover:bg-white/5'
                 }`}
               >
@@ -1483,7 +1483,7 @@ export default function Community() {
                       <button
                         type="submit"
                         disabled={!newQuestionText.trim()}
-                        className="px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 disabled:opacity-50 text-white text-xs font-bold rounded-2xl transition-all shadow-lg shadow-purple-600/30 cursor-pointer shrink-0"
+                        className="px-6 py-3 bg-purple-700 hover:bg-purple-600 disabled:opacity-50 text-white text-xs font-bold rounded-2xl transition-all cursor-pointer shrink-0"
                       >
                         Ask Live
                       </button>
@@ -1799,7 +1799,7 @@ export default function Community() {
                   <button
                     type="submit"
                     disabled={(!messageText.trim() && !attachmentUrl.trim()) || sendingMessage}
-                    className="px-5 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 disabled:opacity-40 text-white text-xs font-bold rounded-2xl transition-all shadow-lg shadow-purple-600/30 flex items-center gap-2 cursor-pointer shrink-0"
+                    className="px-5 py-3 bg-purple-700 hover:bg-purple-600 disabled:opacity-40 text-white text-xs font-bold rounded-2xl transition-all flex items-center gap-2 cursor-pointer shrink-0"
                   >
                     {sendingMessage ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
@@ -1822,12 +1822,11 @@ export default function Community() {
             <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto w-full">
               
               {/* Vault Header Banner */}
-              <div className="relative rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-purple-950/60 via-zinc-950 to-pink-950/50 border border-purple-900/40 shadow-2xl overflow-hidden">
-                <div className="absolute -top-16 -right-16 w-60 h-60 bg-purple-600/20 rounded-full blur-3xl pointer-events-none" />
+              <div className="relative rounded-3xl p-6 sm:p-8 bg-purple-950/70 border border-purple-900/40 shadow-2xl overflow-hidden">
                 <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
                   <div className="space-y-2">
                     <div className="flex items-center gap-2">
-                      <span className="px-2.5 py-0.5 rounded-full bg-pink-500/20 border border-pink-500/40 text-pink-300 text-[10px] font-mono font-black uppercase tracking-wider">
+                      <span className="px-2.5 py-0.5 rounded-full bg-purple-900/50 border border-purple-500/40 text-purple-300 text-[10px] font-mono font-black uppercase tracking-wider">
                         Creator Asset Vault
                       </span>
                       <span className="text-[10px] font-mono text-gray-400">Updated Weekly</span>
@@ -1844,7 +1843,7 @@ export default function Community() {
                     <button
                       type="button"
                       onClick={() => setShowAddResourceModal(true)}
-                      className="px-5 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white text-xs font-bold rounded-2xl transition-all shadow-lg shadow-purple-600/30 flex items-center gap-2 cursor-pointer shrink-0"
+                      className="px-5 py-3 bg-purple-700 hover:bg-purple-600 text-white text-xs font-bold rounded-2xl transition-all flex items-center gap-2 cursor-pointer shrink-0"
                     >
                       <Plus className="w-4 h-4" />
                       <span>Upload New Asset</span>
@@ -1920,12 +1919,12 @@ export default function Community() {
                           alt={res.title}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/40 to-transparent" />
+                        <div className="absolute inset-0 bg-black/50" />
 
                         {/* Pro Badge */}
                         <div className="absolute top-3 left-3 flex items-center gap-1.5">
                           {res.isPro ? (
-                            <span className="px-2.5 py-1 rounded-lg bg-gradient-to-r from-pink-600 to-purple-600 text-white font-mono text-[10px] font-black shadow-lg shadow-pink-600/40 flex items-center gap-1">
+                            <span className="px-2.5 py-1 rounded-lg bg-purple-700 text-white font-mono text-[10px] font-black flex items-center gap-1">
                               <Sparkles className="w-3 h-3" /> PRO VAULT
                             </span>
                           ) : (
@@ -2098,7 +2097,7 @@ export default function Community() {
                       <button
                         type="button"
                         onClick={() => setShowSubmitChallengeModal(true)}
-                        className="px-6 py-3 bg-gradient-to-r from-amber-600 to-purple-600 hover:from-amber-500 hover:to-purple-500 text-white text-xs font-bold rounded-2xl transition-all shadow-lg shadow-amber-600/30 flex items-center gap-2 cursor-pointer"
+                        className="px-6 py-3 bg-purple-700 hover:bg-purple-600 text-white text-xs font-bold rounded-2xl transition-all flex items-center gap-2 cursor-pointer"
                       >
                         <Rocket className="w-4 h-4" />
                         <span>Submit Your Entry</span>
@@ -2113,7 +2112,7 @@ export default function Community() {
                       alt={challenge.title}
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-r from-zinc-950 via-transparent to-transparent" />
+                    <div className="absolute inset-0 bg-black/40" />
                   </div>
                 </div>
               </div>
@@ -2280,7 +2279,7 @@ export default function Community() {
           {/* ========================================================================= */}
           {activeTab === 'coworking' && (
             <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-4xl mx-auto w-full">
-              <div className="p-8 rounded-3xl bg-gradient-to-tr from-cyan-950/40 via-zinc-950 to-purple-950/30 border border-cyan-500/30 text-center space-y-4">
+              <div className="p-8 rounded-3xl bg-purple-950/40 border border-purple-900/40 text-center space-y-4">
                 <Headphones className="w-12 h-12 text-cyan-400 mx-auto animate-bounce" />
                 <h1 className="text-2xl font-black text-white">Silent Co-Working & Focus Lounge</h1>
                 <p className="text-xs text-gray-300 max-w-lg mx-auto leading-relaxed">
@@ -2385,7 +2384,7 @@ export default function Community() {
                   <button
                     type="submit"
                     disabled={submittingChallenge || !challengeForm.videoUrl}
-                    className="px-6 py-2.5 bg-gradient-to-r from-amber-600 to-purple-600 hover:from-amber-500 text-white text-xs font-bold rounded-xl transition-all shadow-lg shadow-amber-600/30 cursor-pointer flex items-center gap-2 disabled:opacity-50"
+                    className="px-6 py-2.5 bg-purple-700 hover:bg-purple-600 text-white text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center gap-2 disabled:opacity-50"
                   >
                     {submittingChallenge ? <Loader2 className="w-4 h-4 animate-spin" /> : <span>Submit Video</span>}
                   </button>

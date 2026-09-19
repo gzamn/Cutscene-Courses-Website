@@ -349,10 +349,6 @@ export default function ExercisePlayer() {
 
   return (
     <div className="min-h-screen bg-transparent py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-      {/* Ambient background glows for the cosmic theme */}
-      <div className="absolute top-[10%] left-[-10%] w-[500px] h-[500px] bg-purple-600/10 rounded-full blur-[140px] pointer-events-none z-0" />
-      <div className="absolute bottom-[20%] right-[-10%] w-[500px] h-[500px] bg-purple-900/10 rounded-full blur-[140px] pointer-events-none z-0" />
-
       <div className="max-w-[1180px] mx-auto space-y-8 relative z-10">
         
         {/* Back Link */}
@@ -386,7 +382,7 @@ export default function ExercisePlayer() {
             
             {/* Instruction Video If Configured / Fallback */}
             {exerciseVideoUrl ? (
-              <div className="bg-zinc-950/60 border-2 border-purple-900/30 rounded-3xl overflow-hidden shadow-2xl relative group">
+              <div className="bg-zinc-950/60 border border-purple-900/30 rounded-3xl overflow-hidden relative group">
                 <div className="relative aspect-ratio-16/9 w-full bg-black">
                   <div className="absolute top-4 left-4 z-10 flex items-center gap-1.5 bg-black/60 border border-purple-500/30 px-3 py-1 rounded-full text-[9px] font-mono font-black text-purple-400 uppercase tracking-widest backdrop-blur-md">
                     <Play className="w-3 h-3 text-purple-500" />

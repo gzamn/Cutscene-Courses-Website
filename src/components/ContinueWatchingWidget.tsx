@@ -212,12 +212,8 @@ export function ContinueWatchingWidget() {
           exit={{ opacity: 0, y: 30, scale: 0.95 }}
           transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
           dir={isRtl ? 'rtl' : 'ltr'}
-          className="fixed bottom-6 left-6 z-50 w-[calc(100vw-3rem)] sm:w-88 max-w-sm bg-zinc-950/95 backdrop-blur-xl border border-purple-500/30 shadow-[0_20px_50px_rgba(88,28,135,0.35)] rounded-2xl p-4 text-white group overflow-hidden"
+          className="fixed bottom-6 left-6 z-50 w-[calc(100vw-3rem)] sm:w-88 max-w-sm bg-zinc-950/95 backdrop-blur-xl border border-purple-900/40 rounded-2xl p-4 text-white group overflow-hidden"
         >
-          {/* Subtle Ambient Background Gradient Glow */}
-          <div className="absolute -top-12 -left-12 w-32 h-32 bg-purple-600/20 rounded-full blur-2xl pointer-events-none" />
-          <div className="absolute -bottom-10 -right-10 w-28 h-28 bg-indigo-600/15 rounded-full blur-2xl pointer-events-none" />
-
           {/* Header Row */}
           <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-purple-900/25 relative z-10">
             <div className="flex items-center gap-2">
@@ -285,7 +281,7 @@ export function ContinueWatchingWidget() {
             <div className="mt-3 relative z-10">
               <div className="w-full h-1.5 bg-zinc-900 rounded-full overflow-hidden border border-purple-900/20">
                 <div 
-                  className="h-full bg-gradient-to-r from-purple-600 to-indigo-500 rounded-full transition-all duration-500"
+                  className="h-full bg-purple-600 rounded-full transition-all duration-500"
                   style={{ width: `${percent}%` }}
                 />
               </div>

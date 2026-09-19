@@ -525,7 +525,7 @@ export default function ProgressAnalytics({
                   <div 
                     className={`w-9 h-9 rounded-full flex items-center justify-center border transition-all duration-300 ${
                       day.completed 
-                        ? 'bg-gradient-to-br from-orange-500 to-red-500 border-transparent shadow-lg shadow-orange-500/15 text-white' 
+                        ? 'bg-purple-600 border-purple-500 text-white' 
                         : day.isToday
                           ? 'bg-zinc-950 border-purple-500/50 text-purple-400'
                           : 'bg-zinc-950 border-purple-900/20 text-gray-600'

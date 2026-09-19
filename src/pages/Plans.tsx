@@ -404,13 +404,13 @@ export default function Plans() {
                   transition={{ delay: idx * 0.12 }}
                   className={`relative rounded-xl p-8 flex flex-col justify-between transition-all duration-300 ${
                     isPopular
-                      ? 'bg-gradient-to-b from-purple-900/90 via-indigo-950/90 to-purple-950/95 border-2 border-purple-400/60 shadow-2xl shadow-purple-600/30 lg:-translate-y-4'
-                      : 'bg-zinc-950/80 hover:bg-zinc-900/90 border border-purple-900/20 hover:border-purple-500/30 backdrop-blur-md shadow-xl'
+                      ? 'bg-purple-950 border-2 border-purple-500 lg:-translate-y-4'
+                      : 'bg-zinc-950/80 hover:bg-zinc-900/90 border border-purple-900/20 hover:border-purple-500/30 backdrop-blur-md'
                   }`}
                 >
                   {/* Glowing popular pill */}
                   {isPopular && (
-                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gradient-to-r from-purple-500 to-indigo-500 text-white font-extrabold text-[11px] px-4 py-1 rounded-full uppercase tracking-wider shadow-lg shadow-purple-500/50 flex items-center gap-1.5">
+                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-purple-600 text-white font-extrabold text-[11px] px-4 py-1 rounded-full uppercase tracking-wider flex items-center gap-1.5">
                       <Sparkles className="w-3 h-3" />
                       {plan.badge || 'Most Popular'}
                     </div>
@@ -635,7 +635,7 @@ export default function Plans() {
                   <button
                     type="submit"
                     disabled={processing}
-                    className="w-full py-4 mt-4 bg-gradient-to-r from-purple-600 to-indigo-600 hover:opacity-95 text-white font-bold rounded-2xl text-xs sm:text-sm uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-purple-600/20"
+                    className="w-full py-4 mt-4 bg-purple-700 hover:bg-purple-600 text-white font-bold rounded-2xl text-xs sm:text-sm uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer"
                   >
                     {isPlanFree(selectedPlan) ? (
                       <>
@@ -787,7 +787,7 @@ export default function Plans() {
                       type="button"
                       disabled={processing}
                       onClick={() => processOrder(false)}
-                      className="flex-1 py-4 bg-gradient-to-r from-purple-600 to-indigo-600 hover:opacity-95 text-white font-bold rounded-2xl text-xs sm:text-sm uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-purple-600/20"
+                      className="flex-1 py-4 bg-purple-700 hover:bg-purple-600 text-white font-bold rounded-2xl text-xs sm:text-sm uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer"
                     >
                       {processing ? (
                         <>

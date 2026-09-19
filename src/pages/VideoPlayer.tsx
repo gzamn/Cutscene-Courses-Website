@@ -1353,7 +1353,7 @@ export default function VideoPlayer() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left: Video & Content */}
           <div className="lg:col-span-8 space-y-6">
-            <div className="relative aspect-video bg-[#0c0c0f] border-2 border-purple-900/40 rounded-2xl overflow-hidden shadow-2xl">
+            <div className="relative aspect-video bg-[#0c0c0f] border border-purple-900/40 rounded-2xl overflow-hidden">
               {/* Floating watermark */}
               {(isEnrolled || isFirstSession) && (
                 <div 
@@ -1429,7 +1429,7 @@ export default function VideoPlayer() {
                             ? 'bg-emerald-950 border border-emerald-500/40 text-emerald-400 font-black hover:bg-emerald-900/60' 
                             : isQuizFailed
                               ? 'bg-rose-950 border border-rose-500/40 text-rose-400 font-bold hover:bg-rose-900/40 animate-pulse'
-                              : 'bg-gradient-to-r from-purple-600 via-purple-700 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 border border-purple-400/40 text-white shadow-purple-900/40 hover:scale-[1.02]'
+                              : 'bg-purple-700 hover:bg-purple-600 border border-purple-500/40 text-white hover:scale-[1.02]'
                         }`}
                       >
                         <Trophy className="w-4 h-4 text-amber-400 shrink-0" />
@@ -1744,7 +1744,7 @@ export default function VideoPlayer() {
                       }}
                       className={`group p-3 rounded-xl border transition-all flex items-center justify-between gap-3 cursor-pointer ${
                         isActive
-                          ? 'bg-gradient-to-r from-purple-950/90 to-purple-900/50 border-purple-500 shadow-lg shadow-purple-900/30'
+                          ? 'bg-purple-950/80 border-purple-500'
                           : isUnlocked
                             ? 'bg-zinc-950/60 hover:bg-zinc-900/80 border-purple-900/20 hover:border-purple-500/40 text-zinc-300 hover:text-white'
                             : 'bg-zinc-950/40 border-zinc-900/80 text-zinc-600 hover:border-zinc-800'
@@ -1803,13 +1803,13 @@ export default function VideoPlayer() {
               </div>
 
               {!isEnrolled && (
-                <div className="p-3.5 bg-gradient-to-r from-purple-950 to-zinc-950 border-t border-purple-900/30 text-center">
+                <div className="p-3.5 bg-purple-950/40 border-t border-purple-900/30 text-center">
                   <p className="text-[11px] text-zinc-400 mb-2 font-mono">
                     {language === 'ar' ? 'افتتاح جميع الحصص باشتراك واحد' : language === 'fr' ? 'Débloquez toutes les sessions' : 'Unlock all sessions with full enrollment'}
                   </p>
                   <Link
                     to={`/courses/${id}`}
-                    className="block w-full py-2 bg-gradient-to-r from-purple-600 to-purple-500 hover:from-purple-500 hover:to-purple-400 text-white font-mono text-xs font-bold rounded-lg uppercase tracking-wider transition-all shadow-md"
+                    className="block w-full py-2 bg-purple-700 hover:bg-purple-600 text-white font-mono text-xs font-bold rounded-lg uppercase tracking-wider transition-all shadow-md"
                   >
                     {language === 'ar' ? 'اشترك الآن في الدورة' : language === 'fr' ? 'S\'inscrire au Cours' : 'Enroll in Course'}
                   </Link>

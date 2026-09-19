@@ -187,13 +187,10 @@ export function CreateReelModal({
             exit={{ opacity: 0, scale: 0.95, y: 15 }}
             className="relative bg-zinc-950 border border-purple-900/40 rounded-3xl p-6 sm:p-8 w-full max-w-xl shadow-2xl overflow-hidden z-10 my-8 space-y-6"
           >
-            {/* Top Glow Accent */}
-            <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-to-bl from-purple-600/15 via-pink-600/10 to-transparent rounded-full blur-3xl pointer-events-none" />
-
             {/* Header */}
             <div className="flex items-center justify-between border-b border-purple-900/20 pb-4 relative">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-600 to-pink-600 flex items-center justify-center text-white shadow-lg shadow-purple-600/30">
+                <div className="w-10 h-10 rounded-2xl bg-purple-700 flex items-center justify-center text-white">
                   <Film className="w-5 h-5" />
                 </div>
                 <div>
@@ -343,7 +340,7 @@ export function CreateReelModal({
                   <button
                     type="submit"
                     disabled={submitting || !mediaUrl}
-                    className="px-6 py-3 bg-gradient-to-r from-purple-600 via-pink-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 disabled:opacity-50 text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all shadow-lg shadow-purple-600/25 flex items-center gap-2 cursor-pointer"
+                    className="px-6 py-3 bg-purple-700 hover:bg-purple-600 disabled:opacity-50 text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all flex items-center gap-2 cursor-pointer"
                   >
                     {submitting ? (
                       <>

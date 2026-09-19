@@ -381,7 +381,7 @@ export default function CompleteOrder() {
           {/* Main Form Fields (Left 8 columns on desktop) */}
           <div className="lg:col-span-7 space-y-8">
             <div className="p-8 md:p-10 bg-zinc-950/40 border border-purple-900/20 rounded-xl shadow-2xl relative overflow-hidden backdrop-blur-md">
-              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-purple-600 via-purple-500 to-purple-800" />
+              <div className="absolute top-0 left-0 right-0 h-1 bg-purple-600" />
               
               {/* Step indicator pipeline */}
               <div className="flex items-center gap-6 mb-10 border-b border-white/5 pb-6">
@@ -509,7 +509,7 @@ export default function CompleteOrder() {
                         <div className="pt-6">
                           <button
                             type="submit"
-                            className="w-full inline-flex items-center justify-center gap-2 px-8 py-5 rounded-2xl bg-gradient-to-r from-purple-700 to-purple-600 hover:from-purple-600 hover:to-purple-500 text-white font-black uppercase tracking-widest text-xs sm:text-sm shadow-xl transition-all hover:-translate-y-0.5 active:translate-y-0"
+                            className="w-full inline-flex items-center justify-center gap-2 px-8 py-5 rounded-2xl bg-purple-700 hover:bg-purple-600 text-white font-black uppercase tracking-widest text-xs sm:text-sm transition-all hover:-translate-y-0.5 active:translate-y-0"
                           >
                             <span>{language === 'ar' ? 'متابعة لإجراءات الدفع' : 'Proceed to Payment Credentials'}</span>
                             <ArrowRight className="w-4 h-4" />
@@ -740,7 +740,7 @@ export default function CompleteOrder() {
                   className="w-full h-full object-cover"
                   referrerPolicy="no-referrer"
                 />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 p-4">
+                <div className="absolute inset-x-0 bottom-0 bg-black/85 p-4">
                   <h4 className="text-sm font-black text-white">{localizedTitle}</h4>
                 </div>
               </div>

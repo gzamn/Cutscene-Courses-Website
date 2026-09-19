@@ -914,7 +914,7 @@ export default function QuizPlayer() {
           <div className="space-y-3 pt-2">
             <Link
               to="/login"
-              className="w-full py-3 bg-gradient-to-r from-purple-600 to-purple-500 hover:from-purple-500 hover:to-purple-400 text-white rounded-xl text-xs font-mono font-bold uppercase tracking-wider block transition-all shadow-lg shadow-purple-600/30"
+              className="w-full py-3 bg-purple-700 hover:bg-purple-600 text-white rounded-xl text-xs font-mono font-bold uppercase tracking-wider block transition-all shadow-md"
             >
               {language === 'ar' ? 'تسجيل الدخول / إنشاء حساب' : language === 'fr' ? 'Se Connecter / S\'inscrire' : 'Log In / Create Account'}
             </Link>
@@ -975,7 +975,7 @@ export default function QuizPlayer() {
             {/* Premium Compact Floating Progress Scrubber Bar */}
             <div className="flex-1 max-w-md bg-zinc-900 h-2.5 rounded-full overflow-hidden border border-purple-900/20 relative">
               <div 
-                className="h-full bg-gradient-to-r from-purple-700 via-purple-500 to-purple-400 transition-all duration-300 rounded-full shadow-[0_0_12px_rgba(158,58,235,0.4)]"
+                className="h-full bg-purple-600 transition-all duration-300 rounded-full"
                 style={{ width: `${progressPct}%` }}
               />
               {/* Discrete Tick marks */}
@@ -992,7 +992,7 @@ export default function QuizPlayer() {
                 <button
                   disabled={submittingAttempt || answeredCount < totalQuestions}
                   onClick={handleQuizSubmit}
-                  className="px-4 py-1.5 bg-gradient-to-r from-purple-600 to-purple-400 text-white font-mono text-[11px] font-extrabold rounded-lg hover:opacity-90 disabled:opacity-30 disabled:pointer-events-none transition-all flex items-center gap-1.5 cursor-pointer shadow-md shadow-purple-500/20"
+                  className="px-4 py-1.5 bg-purple-700 hover:bg-purple-600 text-white font-mono text-[11px] font-extrabold rounded-lg disabled:opacity-30 disabled:pointer-events-none transition-all flex items-center gap-1.5 cursor-pointer shadow-md"
                 >
                   {submittingAttempt ? (
                     <Loader2 className="w-3 h-3 animate-spin" />
@@ -1038,7 +1038,7 @@ export default function QuizPlayer() {
 
         {/* ================= GUEST FREE TRIAL BANNER ================= */}
         {!user && isFreeTrialSession && (
-          <div className="mb-8 bg-gradient-to-r from-purple-950/80 via-purple-900/40 to-zinc-950 border border-purple-500/30 p-4 sm:p-5 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-lg">
+          <div className="mb-8 bg-purple-950/80 border border-purple-500/30 p-4 sm:p-5 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-lg">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-purple-600/20 border border-purple-500/30 flex items-center justify-center shrink-0">
                 <Award className="w-5 h-5 text-purple-400" />
@@ -1223,7 +1223,7 @@ export default function QuizPlayer() {
               )}
 
               {!user && (
-                <div className="mt-6 p-6 bg-gradient-to-r from-purple-950 via-purple-900/60 to-zinc-950 border-2 border-purple-500/50 rounded-2xl text-left space-y-4 shadow-2xl">
+                <div className="mt-6 p-6 bg-purple-950 border-2 border-purple-500/50 rounded-2xl text-left space-y-4 shadow-2xl">
                   <div className="flex items-center gap-2.5 text-sm font-mono font-bold text-purple-200">
                     <Trophy className="w-5 h-5 text-amber-400 shrink-0" />
                     <span>{language === 'ar' ? 'سجّل حساباً لمواصلة التعلم وحفظ نتائجك!' : language === 'fr' ? 'Inscrivez-vous pour continuer à apprendre !' : 'Sign Up to Keep Learning & Save Results!'}</span>
@@ -1238,7 +1238,7 @@ export default function QuizPlayer() {
                   <div className="flex items-center gap-3 pt-2 flex-wrap">
                     <Link
                       to="/login?signup=true"
-                      className="px-6 py-3 bg-gradient-to-r from-purple-600 via-purple-500 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-mono text-xs font-bold rounded-xl uppercase tracking-wider shadow-xl shadow-purple-600/40 hover:scale-[1.02] transition-all flex items-center gap-2"
+                      className="px-6 py-3 bg-purple-700 hover:bg-purple-600 text-white font-mono text-xs font-bold rounded-xl uppercase tracking-wider hover:scale-[1.02] transition-all flex items-center gap-2"
                     >
                       <Trophy className="w-4 h-4 text-amber-300" />
                       <span>{language === 'ar' ? 'إنشاء حساب لمواصلة التعلم' : language === 'fr' ? 'S\'inscrire pour Continuer' : 'Sign Up to Keep Learning'}</span>
@@ -1541,7 +1541,7 @@ export default function QuizPlayer() {
                               <div className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest">
                                 {language === 'ar' ? 'الفيديو أ — المرجع' : language === 'fr' ? 'Clip A — Référence' : 'Clip A — Reference'}
                               </div>
-                              <div className="relative aspect-video rounded-xl overflow-hidden border border-purple-900/10 bg-gradient-to-br from-zinc-900 to-black flex items-center justify-center font-mono text-xs text-zinc-500">
+                              <div className="relative aspect-video rounded-xl overflow-hidden border border-purple-900/10 bg-zinc-950 flex items-center justify-center font-mono text-xs text-zinc-500">
                                 {q.diffMediaUrl ? (
                                   <iframe
                                     src={q.diffMediaUrl}
@@ -1557,7 +1557,7 @@ export default function QuizPlayer() {
                               <div className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest">
                                 {language === 'ar' ? 'الفيديو ب — الفروقات المعدلة' : language === 'fr' ? 'Clip B — Différences modifiées' : 'Clip B — Edited differences'}
                               </div>
-                              <div className="relative aspect-video rounded-xl overflow-hidden border border-purple-900/10 bg-gradient-to-br from-zinc-900 to-black flex items-center justify-center">
+                              <div className="relative aspect-video rounded-xl overflow-hidden border border-purple-900/10 bg-zinc-950 flex items-center justify-center">
                                 {q.diffSecondMediaUrl || q.diffMediaUrl ? (
                                   <iframe
                                     src={q.diffSecondMediaUrl || q.diffMediaUrl}
@@ -1575,7 +1575,7 @@ export default function QuizPlayer() {
                             <div className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest">
                               {language === 'ar' ? 'فيديو تحديد الفروقات' : language === 'fr' ? 'Clip vidéo de détection de différence' : 'Spot the Difference Video Clip'}
                             </div>
-                            <div className="relative max-w-2xl mx-auto aspect-video rounded-xl overflow-hidden border border-purple-900/10 bg-gradient-to-br from-zinc-900 to-black flex items-center justify-center">
+                            <div className="relative max-w-2xl mx-auto aspect-video rounded-xl overflow-hidden border border-purple-900/10 bg-zinc-950 flex items-center justify-center">
                               {q.diffMediaUrl ? (
                                 <iframe
                                   src={q.diffMediaUrl}
@@ -1845,7 +1845,7 @@ export default function QuizPlayer() {
                 <button
                   disabled={submittingAttempt || answeredCount < totalQuestions}
                   onClick={handleQuizSubmit}
-                  className="px-8 py-3 bg-gradient-to-r from-purple-600 to-purple-400 text-white font-mono text-xs font-black rounded-xl hover:opacity-90 disabled:opacity-30 disabled:pointer-events-none transition-all flex items-center gap-2 cursor-pointer shadow-lg shadow-purple-500/20"
+                  className="px-8 py-3 bg-purple-700 hover:bg-purple-600 text-white font-mono text-xs font-black rounded-xl disabled:opacity-30 disabled:pointer-events-none transition-all flex items-center gap-2 cursor-pointer shadow-md"
                 >
                   {submittingAttempt ? (
                     <Loader2 className="w-4 h-4 animate-spin" />

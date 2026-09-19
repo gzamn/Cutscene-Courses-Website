@@ -188,7 +188,7 @@ export default function StudentWork() {
             {user ? (
               <button
                 onClick={() => setShowCreateModal(true)}
-                className="inline-flex items-center gap-2 px-6 py-3.5 bg-gradient-to-r from-purple-600 via-pink-600 to-indigo-600 hover:opacity-95 text-white font-bold rounded-2xl text-xs sm:text-sm uppercase tracking-wider transition-all shadow-lg shadow-purple-600/25 cursor-pointer hover:scale-105 active:scale-95"
+                className="inline-flex items-center gap-2 px-6 py-3.5 bg-purple-700 hover:bg-purple-600 text-white font-bold rounded-2xl text-xs sm:text-sm uppercase tracking-wider transition-all cursor-pointer hover:scale-105 active:scale-95"
               >
                 <Film className="w-4 h-4" />
                 <span>Post Your Reel</span>
@@ -284,11 +284,11 @@ export default function StudentWork() {
                   />
                   
                   {/* Overlays/Badges */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent opacity-65" />
+                  <div className="absolute inset-0 bg-black/50" />
 
                   <div className="absolute top-4 left-4 flex flex-col gap-1.5 items-start">
                     {work.is_featured && (
-                      <span className="flex items-center gap-1.5 px-3 py-1 bg-gradient-to-r from-amber-600 to-amber-500 text-white font-black text-[10px] uppercase tracking-widest rounded-md shadow-lg border border-amber-400/20 animate-pulse">
+                      <span className="flex items-center gap-1.5 px-3 py-1 bg-amber-600 text-white font-black text-[10px] uppercase tracking-widest rounded-md border border-amber-400/20">
                         <Award className="w-3 h-3" />
                         Featured
                       </span>
@@ -305,7 +305,7 @@ export default function StudentWork() {
                       onClick={() => setActiveVideoUrl(work.video_url || '')}
                       className="absolute inset-0 flex items-center justify-center opacity-90 group-hover:opacity-100 transition-all cursor-pointer group-hover:scale-110 duration-300"
                     >
-                      <div className="w-14 h-14 bg-gradient-to-tr from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white rounded-full flex items-center justify-center shadow-2xl backdrop-blur-sm border border-purple-400/40">
+                      <div className="w-14 h-14 bg-purple-700 hover:bg-purple-600 text-white rounded-full flex items-center justify-center backdrop-blur-sm border border-purple-400/40">
                         <Play className="w-6 h-6 fill-current ml-0.5" />
                       </div>
                     </button>
@@ -386,7 +386,7 @@ export default function StudentWork() {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className="relative bg-zinc-950 border border-purple-900/40 rounded-3xl w-full max-w-4xl aspect-video shadow-2xl overflow-hidden z-10"
+                className="relative bg-zinc-950 border border-purple-900/40 rounded-3xl w-full max-w-4xl aspect-video overflow-hidden z-10"
               >
                 <button
                   type="button"

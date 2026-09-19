@@ -154,14 +154,12 @@ export default function Home() {
       {/* Hero Section */}
       <section className="relative pt-20 pb-12 overflow-hidden w-full">
         <div className="absolute inset-0 z-0 pointer-events-none">
-          <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-purple-600/10 rounded-full blur-[120px] animate-pulse" />
-          <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-purple-900/10 rounded-full blur-[120px] animate-pulse" style={{ animationDelay: '2s' }} />
           <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10" />
         </div>
  
         {/* Centered Video Container - Direct Integrated Bunny Stream Embed */}
         <div className="max-w-4xl mx-auto px-4 sm:px-6 w-full mb-8 flex flex-col items-center">
-          <div className="w-full rounded-2xl md:rounded-xl overflow-hidden border border-purple-500/10 shadow-[0_20px_50px_rgba(168,85,247,0.15)] bg-zinc-950">
+          <div className="w-full rounded-2xl md:rounded-xl overflow-hidden border border-purple-900/40 bg-zinc-950">
             <div style={{ position: 'relative', paddingTop: '56.25%' }}>
               <iframe
                 src="https://player.mediadelivery.net/embed/698778/8d82e4b7-fd27-4830-82e4-d8d0103fa005?autoplay=false&loop=true&muted=false&preload=true&responsive=true"
@@ -286,7 +284,7 @@ export default function Home() {
                         </span>
                       </div>
 
-                      <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/40 via-zinc-950/80 to-zinc-950 opacity-90" />
+                      <div className="absolute inset-0 bg-zinc-950/80" />
                     </div>
 
                     {/* Details section */}
@@ -361,7 +359,7 @@ export default function Home() {
                   className="w-full h-full object-cover"
                   referrerPolicy="no-referrer"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/20 to-transparent flex items-end p-5">
+                <div className="absolute inset-0 bg-zinc-950/60 flex items-end p-5">
                   <span className="px-3 py-1 text-[10px] font-black rounded-lg uppercase tracking-wider bg-purple-600 text-white shadow-lg">
                     {language === 'ar' ? (selectedOffer.badgeAr || selectedOffer.badgeEn) : language === 'fr' ? (selectedOffer.badgeFr || selectedOffer.badgeEn) : selectedOffer.badgeEn || 'Combo Saver'}
                   </span>
@@ -639,7 +637,7 @@ export default function Home() {
                             </div>
                           </div>
                         )}
-                        <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/90 via-black/75 to-transparent flex items-center gap-3 z-20">
+                        <div className="absolute bottom-0 left-0 right-0 p-4 bg-black/85 flex items-center gap-3 z-20">
                           <img
                             src={work.studentAvatar}
                             alt={work.studentName}
@@ -670,7 +668,7 @@ export default function Home() {
             exit={{ opacity: 0 }}
             className="fixed inset-0 bg-black/95 backdrop-blur-md flex items-center justify-center p-4 z-[9999] flex-col"
           >
-            <div className="relative w-full max-w-4xl aspect-video bg-zinc-950 rounded-2xl overflow-hidden border border-purple-500/30 shadow-2xl">
+            <div className="relative w-full max-w-4xl aspect-video bg-zinc-950 rounded-2xl overflow-hidden border border-purple-900/40">
               <button
                 onClick={() => setActiveVideoUrl(null)}
                 className="absolute top-4 right-4 p-2 bg-black/60 hover:bg-black text-white rounded-md transition-all border border-white/10 z-50 cursor-pointer"

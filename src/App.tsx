@@ -108,20 +108,8 @@ function App() {
               <ScrollToTop />
               <SEOHead />
               <div className="min-h-screen text-white selection:bg-purple-500/30 selection:text-purple-200 relative">
-                {/* Global Background Gradients */}
-                <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-                  <div className="absolute -top-[10%] -left-[10%] w-[40%] h-[40%] bg-purple-600/5 rounded-full blur-[120px]" />
-                  <div className="absolute top-[20%] -right-[10%] w-[30%] h-[30%] bg-purple-900/5 rounded-full blur-[100px]" />
-                  <div className="absolute bottom-[10%] left-[20%] w-[35%] h-[35%] bg-purple-600/5 rounded-full blur-[120px]" />
-                  
-                  {/* Custom Background Stars/Dust Particles */}
-                  <div className="bg-animation">
-                    <div id="stars" />
-                    <div id="stars2" />
-                    <div id="stars3" />
-                    <div id="stars4" />
-                  </div>
-                </div>
+                {/* Global Background (Matte Dark Purple/Black Canvas) */}
+                <div className="fixed inset-0 pointer-events-none overflow-hidden z-0 bg-[#090514]" />
 
                 <div className="relative z-10">
                   <Navbar />

@@ -9426,7 +9426,7 @@ export default function AdminPanel() {
 
                 <button
                   type="submit"
-                  className="w-full py-4 mt-2 bg-gradient-to-r from-purple-700 to-indigo-700 hover:opacity-95 text-white font-bold rounded-xl text-xs sm:text-sm uppercase tracking-wider cursor-pointer shadow"
+                  className="w-full py-4 mt-2 bg-purple-700 hover:bg-purple-600 text-white font-bold rounded-xl text-xs sm:text-sm uppercase tracking-wider cursor-pointer shadow"
                 >
                   Save Store Product
                 </button>
@@ -9545,7 +9545,7 @@ export default function AdminPanel() {
 
                 <button
                   type="submit"
-                  className="w-full py-4 mt-2 bg-gradient-to-r from-purple-700 to-indigo-700 hover:opacity-95 text-white font-bold rounded-xl text-xs sm:text-sm uppercase tracking-wider cursor-pointer shadow"
+                  className="w-full py-4 mt-2 bg-purple-700 hover:bg-purple-600 text-white font-bold rounded-xl text-xs sm:text-sm uppercase tracking-wider cursor-pointer shadow"
                 >
                   Save Resource Link
                 </button>
@@ -9716,7 +9716,7 @@ export default function AdminPanel() {
 
                 <button
                   type="submit"
-                  className="w-full py-4 mt-2 bg-gradient-to-r from-purple-700 to-indigo-700 hover:opacity-95 text-white font-bold rounded-xl text-xs sm:text-sm uppercase tracking-wider cursor-pointer shadow"
+                  className="w-full py-4 mt-2 bg-purple-700 hover:bg-purple-600 text-white font-bold rounded-xl text-xs sm:text-sm uppercase tracking-wider cursor-pointer shadow"
                 >
                   Save Membership Plan
                 </button>
@@ -9792,7 +9792,7 @@ export default function AdminPanel() {
                 <button
                   type="submit"
                   disabled={loadingHeroVideos}
-                  className="w-full py-4 mt-4 bg-gradient-to-r from-purple-700 to-indigo-700 hover:opacity-95 text-white font-bold rounded-xl text-xs sm:text-sm uppercase tracking-wider cursor-pointer shadow flex items-center justify-center gap-2"
+                  className="w-full py-4 mt-4 bg-purple-700 hover:bg-purple-600 text-white font-bold rounded-xl text-xs sm:text-sm uppercase tracking-wider cursor-pointer shadow flex items-center justify-center gap-2"
                 >
                   {loadingHeroVideos && <Loader2 className="w-4 h-4 animate-spin" />}
                   <span>Save Video Document</span>
@@ -9966,7 +9966,7 @@ export default function AdminPanel() {
                   <button
                     type="submit"
                     disabled={loadingStats}
-                    className="w-full py-4 bg-gradient-to-r from-purple-700 to-indigo-700 hover:opacity-95 text-white font-bold rounded-xl text-xs sm:text-sm uppercase tracking-wider cursor-pointer shadow flex items-center justify-center gap-2"
+                    className="w-full py-4 bg-purple-700 hover:bg-purple-600 text-white font-bold rounded-xl text-xs sm:text-sm uppercase tracking-wider cursor-pointer shadow flex items-center justify-center gap-2"
                   >
                     {loadingStats && <Loader2 className="w-4 h-4 animate-spin" />}
                     <span>{editingStatId ? 'Save Statistic' : 'Create Statistic'}</span>
@@ -10432,7 +10432,7 @@ export default function AdminPanel() {
                   </button>
                   <button
                     type="submit"
-                    className="px-6 py-2.5 bg-gradient-to-r from-purple-700 to-indigo-700 hover:opacity-95 text-white font-bold rounded-xl text-xs uppercase tracking-wider cursor-pointer shadow-lg shadow-purple-950/20"
+                    className="px-6 py-2.5 bg-purple-700 hover:bg-purple-600 text-white font-bold rounded-xl text-xs uppercase tracking-wider cursor-pointer shadow-lg shadow-purple-950/20"
                   >
                     Save Request Changes
                   </button>
@@ -10631,7 +10631,7 @@ export default function AdminPanel() {
                   </button>
                   <button
                     type="submit"
-                    className="px-6 py-2.5 bg-gradient-to-r from-purple-700 to-indigo-700 hover:opacity-95 text-white font-bold rounded-xl text-xs uppercase tracking-wider cursor-pointer shadow-lg shadow-purple-950/20"
+                    className="px-6 py-2.5 bg-purple-700 hover:bg-purple-600 text-white font-bold rounded-xl text-xs uppercase tracking-wider cursor-pointer shadow-lg shadow-purple-950/20"
                   >
                     Save Request Changes
                   </button>

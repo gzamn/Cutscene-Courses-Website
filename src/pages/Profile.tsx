@@ -52,20 +52,20 @@ interface ProfileThemeGradient {
 }
 
 const DEFAULT_GRADIENT: ProfileThemeGradient = {
-  color1: '#8b5cf6', // Purple
-  color2: '#ec4899', // Pink
-  name: 'Neon Cyber'
+  color1: '#581c87', // Purple 900
+  color2: '#090514', // Matte Deep Black/Purple
+  name: 'Matte Obsidian'
 };
 
 const GRADIENT_PRESETS: ProfileThemeGradient[] = [
-  { name: 'Neon Cyber', color1: '#8b5cf6', color2: '#ec4899' },
-  { name: 'Deep Aurora', color1: '#06b6d4', color2: '#3b82f6' },
-  { name: 'Emerald Wave', color1: '#10b981', color2: '#059669' },
-  { name: 'Sunset Lava', color1: '#f43f5e', color2: '#fb923c' },
-  { name: 'Electric Gold', color1: '#eab308', color2: '#d97706' },
-  { name: 'Midnight Violet', color1: '#6366f1', color2: '#a855f7' },
-  { name: 'Dark Slate', color1: '#475569', color2: '#1e293b' },
-  { name: 'Crimson Blood', color1: '#dc2626', color2: '#7f1d1d' },
+  { name: 'Matte Obsidian', color1: '#581c87', color2: '#090514' },
+  { name: 'Deep Purple', color1: '#6b21a8', color2: '#180d2b' },
+  { name: 'Night Plum', color1: '#7e22ce', color2: '#090514' },
+  { name: 'Velvet Black', color1: '#3b0764', color2: '#05030a' },
+  { name: 'Royal Violet', color1: '#9333ea', color2: '#2e1065' },
+  { name: 'Dark Amethyst', color1: '#4c1d95', color2: '#0f051d' },
+  { name: 'Carbon Purple', color1: '#27104d', color2: '#090514' },
+  { name: 'Matte Noir', color1: '#180b29', color2: '#030205' },
 ];
 
 const AVAILABLE_SOFTWARE = [
@@ -1378,7 +1378,7 @@ export default function Profile() {
         <button
           type="button"
           onClick={() => openCreateDialog()}
-          className="fixed bottom-8 right-8 z-40 w-14 h-14 rounded-full bg-gradient-to-tr from-purple-600 to-pink-600 hover:scale-110 active:scale-95 shadow-2xl shadow-purple-600/50 flex items-center justify-center text-white cursor-pointer transition-all duration-300 group border border-white/20"
+          className="fixed bottom-8 right-8 z-40 w-14 h-14 rounded-full bg-purple-700 hover:bg-purple-600 hover:scale-110 active:scale-95 shadow-2xl flex items-center justify-center text-white cursor-pointer transition-all duration-300 group border border-purple-500/30"
           title="Share Post or Reel"
           aria-label="Share Post or Reel"
         >
@@ -1450,7 +1450,7 @@ export default function Profile() {
                   className="group text-left p-5 rounded-2xl bg-zinc-900/80 hover:bg-zinc-900 border border-pink-900/40 hover:border-pink-500/80 transition-all duration-300 shadow-xl hover:shadow-pink-600/20 cursor-pointer flex flex-col justify-between active:scale-[0.98]"
                 >
                   <div>
-                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-pink-600/20 to-purple-600/20 border border-pink-500/40 flex items-center justify-center text-pink-400 mb-4 group-hover:scale-110 group-hover:bg-gradient-to-tr group-hover:from-purple-600 group-hover:to-pink-600 group-hover:text-white transition-all duration-300 shadow-lg shadow-pink-600/20">
+                    <div className="w-12 h-12 rounded-2xl bg-purple-950/60 border border-purple-500/40 flex items-center justify-center text-purple-400 mb-4 group-hover:scale-110 group-hover:bg-purple-700 group-hover:text-white transition-all duration-300">
                       <Film className="w-6 h-6" />
                     </div>
                     <h4 className="text-base font-black text-white group-hover:text-pink-300 transition-colors">
@@ -1506,7 +1506,7 @@ export default function Profile() {
                 <div 
                   className="h-28 rounded-2xl p-4 flex flex-col justify-between relative overflow-hidden border border-white/20 shadow-inner"
                   style={{
-                    background: `linear-gradient(135deg, ${tempGradient.color1}40 0%, ${tempGradient.color2}40 100%)`
+                    backgroundColor: tempGradient.color2
                   }}
                 >
                   <div 
@@ -1546,9 +1546,10 @@ export default function Profile() {
                         }`}
                       >
                         <div 
-                          className="h-6 w-full rounded-lg shadow-sm"
+                          className="h-6 w-full rounded-lg shadow-sm border"
                           style={{
-                            background: `linear-gradient(135deg, ${preset.color1}, ${preset.color2})`
+                            backgroundColor: preset.color1,
+                            borderColor: preset.color2
                           }}
                         />
                         <span className="text-[10px] font-bold text-gray-300 truncate">{preset.name}</span>
@@ -2031,7 +2032,7 @@ export default function Profile() {
                   }}
                   className={`flex-1 py-2 rounded-xl text-xs font-bold font-mono transition-all flex items-center justify-center gap-2 cursor-pointer ${
                     createContentType === 'reel'
-                      ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg shadow-pink-600/30'
+                      ? 'bg-purple-700 text-white'
                       : 'text-gray-400 hover:text-white'
                   }`}
                 >
@@ -2144,7 +2145,7 @@ export default function Profile() {
                   <button
                     type="submit"
                     disabled={submittingPost}
-                    className="flex-1 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:opacity-95 text-white font-bold rounded-xl text-xs uppercase tracking-wider transition-all disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-purple-600/20"
+                    className="flex-1 py-3 bg-purple-700 hover:bg-purple-600 text-white font-bold rounded-xl text-xs uppercase tracking-wider transition-all disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
                   >
                     {submittingPost ? (
                       <>

@@ -1096,7 +1096,7 @@ export const AdminCommunityManager: React.FC<AdminCommunityManagerProps> = ({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-purple-900/20 pb-6">
         <div>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-600 to-pink-600 flex items-center justify-center text-white shadow-lg shadow-purple-600/30">
+            <div className="w-10 h-10 rounded-2xl bg-purple-700 flex items-center justify-center text-white">
               <Flame className="w-5 h-5" />
             </div>
             <div>
@@ -1162,7 +1162,7 @@ export const AdminCommunityManager: React.FC<AdminCommunityManagerProps> = ({
                 onClick={() => setActiveSubTab(tab.id as SubTab)}
                 className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                   isActive 
-                    ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-lg shadow-purple-600/30'
+                    ? 'bg-purple-700 text-white'
                     : 'text-gray-400 hover:text-white hover:bg-zinc-900/60'
                 }`}
               >
@@ -2024,7 +2024,7 @@ export const AdminCommunityManager: React.FC<AdminCommunityManagerProps> = ({
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:opacity-95 text-white rounded-xl text-xs font-bold uppercase tracking-wider shadow-lg shadow-purple-600/30 cursor-pointer"
+                    className="px-5 py-2 bg-purple-700 hover:bg-purple-600 text-white rounded-xl text-xs font-bold uppercase tracking-wider cursor-pointer"
                   >
                     Save Channel
                   </button>
@@ -2204,7 +2204,7 @@ export const AdminCommunityManager: React.FC<AdminCommunityManagerProps> = ({
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:opacity-95 text-white rounded-xl text-xs font-bold uppercase tracking-wider shadow-lg shadow-purple-600/30 cursor-pointer"
+                    className="px-5 py-2 bg-purple-700 hover:bg-purple-600 text-white rounded-xl text-xs font-bold uppercase tracking-wider cursor-pointer"
                   >
                     Save Masterclass
                   </button>
@@ -2392,7 +2392,7 @@ export const AdminCommunityManager: React.FC<AdminCommunityManagerProps> = ({
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:opacity-95 text-white rounded-xl text-xs font-bold uppercase tracking-wider shadow-lg shadow-purple-600/30 cursor-pointer"
+                    className="px-5 py-2 bg-purple-700 hover:bg-purple-600 text-white rounded-xl text-xs font-bold uppercase tracking-wider cursor-pointer"
                   >
                     Save Asset Pack
                   </button>
@@ -2547,7 +2547,7 @@ export const AdminCommunityManager: React.FC<AdminCommunityManagerProps> = ({
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:opacity-95 text-white rounded-xl text-xs font-bold uppercase tracking-wider shadow-lg shadow-purple-600/30 cursor-pointer"
+                    className="px-5 py-2 bg-purple-700 hover:bg-purple-600 text-white rounded-xl text-xs font-bold uppercase tracking-wider cursor-pointer"
                   >
                     Save Challenge
                   </button>

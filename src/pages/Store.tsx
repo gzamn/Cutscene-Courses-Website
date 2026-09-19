@@ -566,7 +566,7 @@ export default function Store() {
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         referrerPolicy="no-referrer"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+                      <div className="absolute inset-0 bg-black/30 pointer-events-none" />
                     </div>
 
                     {/* Product Metadata */}
@@ -802,7 +802,7 @@ export default function Store() {
                         className="w-full h-full object-cover"
                         referrerPolicy="no-referrer"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent pointer-events-none" />
+                      <div className="absolute inset-0 bg-black/60 pointer-events-none" />
                       
                       {/* Floating Product Name & Badge inside image */}
                       <div className="absolute bottom-4 left-4 right-4">

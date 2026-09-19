@@ -820,9 +820,6 @@ export default function Payment() {
               exit={{ opacity: 0, y: 20, scale: 0.95 }}
               className="bg-zinc-950 border border-purple-500/20 rounded-2xl p-10 max-w-md w-full relative z-10 text-center space-y-6 shadow-[0_25px_60px_-15px_rgba(147,51,234,0.3)] overflow-hidden"
             >
-              {/* Premium Top Light Flare */}
-              <div className="absolute top-0 left-0 right-0 h-40 bg-gradient-to-b from-purple-500/10 via-transparent to-transparent pointer-events-none" />
-
               {/* Icon Section with concentric pulsing rings and particles */}
               <div className="relative w-32 h-32 mx-auto flex items-center justify-center">
                 {/* Concentric pulsing background rings */}
@@ -842,7 +839,7 @@ export default function Payment() {
                   initial={{ scale: 0.8, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   transition={{ type: "spring", damping: 15 }}
-                  className="w-20 h-20 rounded-full bg-gradient-to-tr from-emerald-500/20 to-emerald-400/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shadow-[0_0_30px_rgba(16,185,129,0.25)] relative z-10"
+                  className="w-20 h-20 rounded-full bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-center text-emerald-400 relative z-10"
                 >
                   <motion.div
                     initial={{ scale: 0, rotate: -45 }}
@@ -944,7 +941,7 @@ export default function Payment() {
                     setShowSuccessModal(false);
                     navigate('/dashboard');
                   }}
-                  className="w-full py-4.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white rounded-2xl font-extrabold text-sm uppercase tracking-wider transition-all shadow-[0_4px_20px_rgba(124,58,237,0.3)] hover:shadow-[0_4px_25px_rgba(124,58,237,0.45)] hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+                  className="w-full py-4.5 bg-purple-700 hover:bg-purple-600 text-white rounded-2xl font-extrabold text-sm uppercase tracking-wider transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
                 >
                   Go to Dashboard
                 </button>

@@ -220,7 +220,7 @@ export default function Navbar() {
                   title="Open Account Menu"
                   aria-expanded={isUserMenuOpen}
                 >
-                  <div className="absolute -inset-0.5 bg-gradient-to-r from-purple-600 to-indigo-650 rounded-full opacity-60 blur-xs group-hover:opacity-100 transition duration-300" />
+                  <div className="absolute -inset-0.5 bg-purple-600 rounded-full opacity-60 group-hover:opacity-100 transition duration-300" />
                   <img
                     src={avatarUrl}
                     alt="Profile Avatar"

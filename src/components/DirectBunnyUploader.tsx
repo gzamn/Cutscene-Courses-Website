@@ -361,7 +361,7 @@ export function DirectBunnyUploader({
           )}
 
           {/* Top Bar Info Overlay */}
-          <div className="p-3 bg-gradient-to-t from-black via-black/80 to-transparent border-t border-purple-900/30 flex items-center justify-between gap-3">
+          <div className="p-3 bg-black/90 border-t border-purple-900/30 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2 min-w-0">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
               <div className="truncate">
@@ -415,7 +415,7 @@ export function DirectBunnyUploader({
           <div className="w-full max-w-md mx-auto space-y-1.5">
             <div className="w-full h-3 bg-zinc-900 rounded-full overflow-hidden border border-purple-900/40 p-0.5">
               <div
-                className="h-full bg-gradient-to-r from-purple-600 via-pink-500 to-indigo-500 rounded-full transition-all duration-300 shadow-md shadow-purple-500/50"
+                className="h-full bg-purple-600 rounded-full transition-all duration-300"
                 style={{ width: `${uploadProgress}%` }}
               />
             </div>
@@ -450,7 +450,7 @@ export function DirectBunnyUploader({
             />
 
             <div className="space-y-3">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-purple-600/20 to-pink-600/20 border border-purple-500/30 text-purple-300 flex items-center justify-center mx-auto transition-transform group-hover:scale-110 shadow-lg shadow-purple-900/20">
+              <div className="w-14 h-14 rounded-2xl bg-purple-950/60 border border-purple-500/30 text-purple-300 flex items-center justify-center mx-auto transition-transform group-hover:scale-110">
                 <Upload className="w-6 h-6" />
               </div>
 

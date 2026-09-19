@@ -122,30 +122,9 @@ export default function Dashboard() {
         return;
       }
 
-      // Draw premium gradient background (Deep dark slate/indigo/purple)
-      const gradient = ctx.createLinearGradient(0, 0, 1920, 1080);
-      gradient.addColorStop(0, '#020005');
-      gradient.addColorStop(0.3, '#09090b');
-      gradient.addColorStop(0.7, '#04020a');
-      gradient.addColorStop(1, '#150624');
-      ctx.fillStyle = gradient;
+      // Draw matte solid dark purple/black background
+      ctx.fillStyle = '#090514';
       ctx.fillRect(0, 0, 1920, 1080);
-
-      // Subtle futuristic grid lines
-      ctx.strokeStyle = 'rgba(147, 51, 234, 0.04)';
-      ctx.lineWidth = 1;
-      for (let i = 0; i < 1920; i += 60) {
-        ctx.beginPath();
-        ctx.moveTo(i, 0);
-        ctx.lineTo(i, 1080);
-        ctx.stroke();
-      }
-      for (let j = 0; j < 1080; j += 60) {
-        ctx.beginPath();
-        ctx.moveTo(0, j);
-        ctx.lineTo(1920, j);
-        ctx.stroke();
-      }
 
       // Large soft decorative gradient circles for glowing background ambiance
       const glow1 = ctx.createRadialGradient(1600, 200, 0, 1600, 200, 600);
@@ -366,29 +345,9 @@ export default function Dashboard() {
         return;
       }
 
-      // Draw premium dark/neon gradient background
-      const gradient = ctx.createLinearGradient(0, 0, 1200, 675);
-      gradient.addColorStop(0, '#04020a');
-      gradient.addColorStop(0.5, '#09090b');
-      gradient.addColorStop(1, '#110521');
-      ctx.fillStyle = gradient;
+      // Draw matte solid dark purple/black background
+      ctx.fillStyle = '#090514';
       ctx.fillRect(0, 0, 1200, 675);
-
-      // Cyberpunk grid backdrop
-      ctx.strokeStyle = 'rgba(168, 85, 247, 0.04)';
-      ctx.lineWidth = 1;
-      for (let i = 0; i < 1200; i += 50) {
-        ctx.beginPath();
-        ctx.moveTo(i, 0);
-        ctx.lineTo(i, 675);
-        ctx.stroke();
-      }
-      for (let j = 0; j < 675; j += 50) {
-        ctx.beginPath();
-        ctx.moveTo(0, j);
-        ctx.lineTo(1200, j);
-        ctx.stroke();
-      }
 
       // Large soft radial glow on the right
       const glowRight = ctx.createRadialGradient(950, 330, 0, 950, 330, 350);
@@ -1170,7 +1129,7 @@ export default function Dashboard() {
             </div>
             
             <div className="bg-zinc-900/50 border border-purple-900/30 p-4 rounded-2xl flex items-center gap-3 relative overflow-hidden group">
-              <div className="absolute inset-0 bg-gradient-to-r from-orange-500/5 to-red-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="absolute inset-0 bg-purple-950/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
               <Flame className={`w-6 h-6 ${streak > 0 ? 'text-orange-500 animate-pulse' : 'text-gray-500'}`} />
               <div>
                 <div className="text-2xl font-bold flex items-center gap-1">
@@ -2277,7 +2236,7 @@ export default function Dashboard() {
                       className="w-full h-full object-contain"
                       referrerPolicy="no-referrer"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent pointer-events-none" />
+                    <div className="absolute inset-0 bg-black/10 pointer-events-none" />
                   </div>
 
                   {/* Mode Selector Toggle */}
@@ -2403,7 +2362,7 @@ export default function Dashboard() {
                     <a
                       href={certModalImage}
                       download={`Cutscene_Academy_Certificate_${certModalTitle.replace(/\s+/g, '_')}.png`}
-                      className="flex-1 py-3 bg-gradient-to-r from-yellow-500 to-amber-600 hover:from-yellow-400 hover:to-amber-500 text-black rounded-xl font-black text-xs uppercase tracking-wider text-center flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg shadow-yellow-500/10"
+                      className="flex-1 py-3 bg-amber-500 hover:bg-amber-400 text-black rounded-xl font-black text-xs uppercase tracking-wider text-center flex items-center justify-center gap-2 transition-all cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5 text-black stroke-[3px]" />
                       Download Diploma (PNG)

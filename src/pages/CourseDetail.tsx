@@ -560,7 +560,7 @@ export default function CourseDetail() {
             </div>
 
             {/* Right Side Video Banner */}
-            <div className="relative aspect-video rounded-3xl overflow-hidden border border-purple-500/10 group shadow-[0_0_50px_rgba(168,85,247,0.15)]">
+            <div className="relative aspect-video rounded-3xl overflow-hidden border border-purple-900/30 group">
               <img
                 src={course.image_url || 'https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=1200'}
                 alt={course.title}
@@ -602,12 +602,12 @@ export default function CourseDetail() {
                   </div>
                 </div>
 
-                {/* Vertical Gradient Stylish Simplistic Separator Line */}
+                {/* Vertical Matte Separator Line */}
                 <div className="hidden lg:flex flex-col items-center justify-center px-4">
-                  <div className="w-[1px] h-full bg-gradient-to-b from-transparent via-purple-500/30 to-transparent" />
+                  <div className="w-[1px] h-full bg-purple-900/40" />
                 </div>
-                {/* Horizontal Gradient Line for mobile */}
-                <div className="block lg:hidden h-[1px] w-full bg-gradient-to-r from-transparent via-purple-500/30 to-transparent my-4" />
+                {/* Horizontal Matte Line for mobile */}
+                <div className="block lg:hidden h-[1px] w-full bg-purple-900/40 my-4" />
 
                 {/* Course Requirements */}
                 <div className="space-y-6">
