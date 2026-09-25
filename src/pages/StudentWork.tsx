@@ -263,11 +263,8 @@ export default function StudentWork() {
           /* GALLERY GRID */
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {filteredWorks.map((work) => (
-              <motion.div
+              <div
                 key={work.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4 }}
                 className={`group relative flex flex-col bg-zinc-950 border rounded-3xl overflow-hidden transition-all shadow-xl hover:shadow-purple-900/10 ${
                   work.is_featured 
                     ? 'border-purple-600/50 shadow-purple-600/10' 
@@ -358,7 +355,7 @@ export default function StudentWork() {
                   </div>
                 </div>
 
-              </motion.div>
+              </div>
             ))}
           </div>
         )}
@@ -374,49 +371,46 @@ export default function StudentWork() {
         />
 
         {/* LIGHTBOX / DIRECT BUNNY VIDEO & EMBED PLAYER */}
-        <AnimatePresence>
-          {activeVideoUrl && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
-              <div 
-                className="fixed inset-0 bg-black/95 backdrop-blur-md cursor-pointer" 
+        {activeVideoUrl && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
+            <div 
+              className="fixed inset-0 bg-black/95 backdrop-blur-md cursor-pointer" 
+              onClick={() => setActiveVideoUrl(null)}
+            />
+            
+            <div
+              className="relative bg-zinc-950 border border-purple-900/40 rounded-3xl w-full max-w-4xl aspect-video overflow-hidden z-10"
+            >
+              <button
+                type="button"
                 onClick={() => setActiveVideoUrl(null)}
-              />
-              
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                className="relative bg-zinc-950 border border-purple-900/40 rounded-3xl w-full max-w-4xl aspect-video overflow-hidden z-10"
+                className="absolute top-4 right-4 z-20 p-2.5 bg-black/70 rounded-md hover:bg-black/95 text-gray-300 hover:text-white transition-colors cursor-pointer border border-white/10"
               >
-                <button
-                  type="button"
-                  onClick={() => setActiveVideoUrl(null)}
-                  className="absolute top-4 right-4 z-20 p-2.5 bg-black/70 rounded-md hover:bg-black/95 text-gray-300 hover:text-white transition-colors cursor-pointer border border-white/10"
-                >
-                  <X className="w-5 h-5" />
-                </button>
+                <X className="w-5 h-5" />
+              </button>
 
-                {isDirectVideoFile(activeVideoUrl) ? (
-                  <video
-                    src={activeVideoUrl}
-                    controls
-                    autoPlay
-                    playsInline
-                    className="w-full h-full object-contain bg-black"
-                  />
-                ) : (
-                  <iframe
-                    src={getEmbedVideoUrl(activeVideoUrl)}
-                    className="w-full h-full"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    title="Academy Video Showcase Player"
-                  />
-                )}
-              </motion.div>
+              {isDirectVideoFile(activeVideoUrl) ? (
+                <video
+                  src={activeVideoUrl}
+                  controls
+                  autoPlay
+                  playsInline
+                  preload="auto"
+                  className="w-full h-full object-contain bg-black"
+                />
+              ) : (
+                <iframe
+                  src={getEmbedVideoUrl(activeVideoUrl)}
+                  className="w-full h-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  loading="eager"
+                  title="Academy Video Showcase Player"
+                />
+              )}
             </div>
-          )}
-        </AnimatePresence>
+          </div>
+        )}
 
       </div>
     </div>

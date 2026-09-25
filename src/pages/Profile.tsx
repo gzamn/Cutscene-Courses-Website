@@ -2194,6 +2194,7 @@ export default function Profile() {
                       className="w-full h-full border-0 min-h-[300px] md:min-h-[480px]"
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                       allowFullScreen
+                      loading="eager"
                     />
                   </div>
                 ) : (

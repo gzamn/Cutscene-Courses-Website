@@ -6454,6 +6454,7 @@ export default function AdminPanel() {
                               loop
                               muted
                               playsInline
+                              preload="auto"
                             >
                               <source src={active.videoUrl} type="video/mp4" />
                             </video>
@@ -6464,6 +6465,7 @@ export default function AdminPanel() {
                               className="w-full h-full pointer-events-none scale-[1.05]"
                               src={`${getEmbedVideoUrl(active.videoUrl)}?autoplay=1&mute=1&controls=0&loop=1`}
                               allow="autoplay; encrypted-media"
+                              loading="eager"
                             />
                           )}
                           <div className="absolute bottom-2 left-2 bg-black/75 px-3 py-1 rounded-full text-[10px] font-bold border border-white/5 truncate max-w-[90%]">
@@ -9167,6 +9169,7 @@ export default function AdminPanel() {
                           <video 
                             src={mediaUrl} 
                             controls 
+                            preload="auto"
                             className="w-full h-full object-contain"
                           />
                         ) : (
@@ -9175,6 +9178,7 @@ export default function AdminPanel() {
                             className="w-full h-full border-0"
                             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                             allowFullScreen
+                            loading="eager"
                           />
                         )}
                       </div>

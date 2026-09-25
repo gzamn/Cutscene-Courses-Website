@@ -394,6 +394,7 @@ export default function ExercisePlayer() {
                     frameBorder="0"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen
+                    loading="eager"
                     className="w-full h-full aspect-video"
                   />
                 </div>

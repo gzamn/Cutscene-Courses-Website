@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowRight, Star, Users, BookOpen, ShieldCheck, Clock, Play, Video, X, Lock, Volume2, VolumeX, Compass, Film, Sparkles, Trophy, Award, CheckCircle2, Check, Layers } from 'lucide-react';
+import { ArrowRight, Star, Users, BookOpen, ShieldCheck, Clock, Play, Video, X, Lock, Volume2, VolumeX, Compass, Film, Sparkles, Trophy, Award, CheckCircle2, Check, Layers, ExternalLink } from 'lucide-react';
 import * as Icons from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { SparkleButton, RainbowButton, GlowingCard } from '../components/AnimatedButtons';
@@ -144,6 +144,24 @@ export default function Home() {
     loadData();
   }, []);
 
+  useEffect(() => {
+    const handleHash = () => {
+      const hash = window.location.hash;
+      if (hash) {
+        const id = hash.replace('#', '');
+        const el = document.getElementById(id);
+        if (el) {
+          setTimeout(() => {
+            el.scrollIntoView({ behavior: 'smooth' });
+          }, 80);
+        }
+      }
+    };
+    handleHash();
+    window.addEventListener('hashchange', handleHash);
+    return () => window.removeEventListener('hashchange', handleHash);
+  }, []);
+
   const scrollToStudentsWork = () => {
     const element = document.getElementById('students-work');
     element?.scrollIntoView({ behavior: 'smooth' });
@@ -163,7 +181,7 @@ export default function Home() {
             <div style={{ position: 'relative', paddingTop: '56.25%' }}>
               <iframe
                 src="https://player.mediadelivery.net/embed/698778/8d82e4b7-fd27-4830-82e4-d8d0103fa005?autoplay=false&loop=true&muted=false&preload=true&responsive=true"
-                loading="lazy"
+                loading="eager"
                 style={{ border: 0, position: 'absolute', top: 0, height: '100%', width: '100%' }}
                 allow="accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture;fullscreen;"
                 allowFullScreen={true}
@@ -573,7 +591,203 @@ export default function Home() {
         </div>
       </section>
 
+      {/* About Section */}
+      <section id="about" className="py-20 bg-transparent relative overflow-hidden border-t border-purple-900/10 scroll-mt-20">
+        <div className="absolute inset-0 z-0 pointer-events-none">
+          <div className="absolute top-1/3 -right-24 w-96 h-96 bg-purple-650/5 rounded-full blur-[140px]" />
+          <div className="absolute bottom-10 -left-20 w-80 h-80 bg-purple-900/10 rounded-full blur-[130px]" />
+        </div>
 
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          {/* Header pill & title */}
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-purple-950/60 border border-purple-800/40 text-purple-300 text-xs font-mono font-bold uppercase tracking-widest mb-4">
+              <Compass className="w-3.5 h-3.5 text-purple-400" />
+              <span>{language === 'ar' ? 'عن أكاديمية Cutscene' : language === 'fr' ? 'À propos de Cutscene Academy' : 'About Cutscene Academy'}</span>
+            </div>
+            
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight mb-6">
+              {language === 'ar' 
+                ? 'الوجهة الأولى لاحتراف صناعة الفيديو السينمائي في الجزائر' 
+                : language === 'fr' 
+                ? 'La référence algérienne de la formation au montage cinématographique' 
+                : 'Algeria\'s Premier Academy for Cinematic Video Storytelling'}
+            </h2>
+            
+            <p className="text-gray-300 text-base sm:text-lg leading-relaxed font-light">
+              {language === 'ar'
+                ? 'تأسست Cutscene Academy على يد المخرج والمونتير أمين روابحية، بهدف سد الفجوة بين الشروحات العشوائية ومعايير الإنتاج الإعلاني والتجاري الحقيقي. نأخذك من الصفر حتى مرحلة تصدير أعمال تجذب عملاء حقيقيين.'
+                : language === 'fr'
+                ? 'Fondée par le monteur et réalisateur Amine Rouabhia, Cutscene Academy comble le fossé entre les tutoriels internet basiques et les standards de la production publicitaire professionnelle. Un apprentissage concret, de la première coupure jusqu\'aux clients réels.'
+                : 'Founded by cinematic editor & director Amine Rouabhia, Cutscene Academy bridges the gap between basic video tutorials and commercial-tier production standards. We train passionate creators to think, cut, and monetize like seasoned industry professionals.'}
+            </p>
+          </div>
+
+          {/* Grid Layout: Founder & Mission + 4 Core Pillars */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch mb-14">
+            {/* Left: Founder Spotlight Card */}
+            <div className="lg:col-span-5 flex flex-col">
+              <GlowingCard className="relative bg-zinc-950/80 border border-purple-900/30 rounded-3xl p-8 flex flex-col justify-between h-full overflow-hidden shadow-2xl">
+                <div className="relative z-10 space-y-6">
+                  <div className="flex items-center gap-4">
+                    <img
+                      src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=300&q=80"
+                      alt="Amine Rouabhia"
+                      className="w-18 h-18 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-purple-500/40 shadow-lg"
+                    />
+                    <div>
+                      <h3 className="text-xl sm:text-2xl font-black text-white leading-tight">Amine Rouabhia</h3>
+                      <p className="text-xs sm:text-sm text-purple-400 font-mono font-bold uppercase tracking-wider mt-0.5">
+                        {language === 'ar' ? 'مؤسس الأكاديمية ومخرج محتوى' : language === 'fr' ? 'Fondateur & Réalisateur Vidéo' : 'Founder & Lead Cinematic Editor'}
+                      </p>
+                      <a 
+                        href="https://www.instagram.com/cutscene.dz/" 
+                        target="_blank" 
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 text-[11px] font-mono text-zinc-400 hover:text-white mt-1 transition-colors"
+                      >
+                        <span>@cutscene.dz</span>
+                        <ExternalLink className="w-3 h-3 text-purple-400" />
+                      </a>
+                    </div>
+                  </div>
+
+                  <blockquote className="border-l-2 border-purple-500/50 pl-4 py-1 italic text-sm text-zinc-300 leading-relaxed font-serif">
+                    {language === 'ar'
+                      ? '«المونتاج ماشي مجرد ضغط على أزرار البرامج؛ المونتاج هو أنك تخلي المشاهد يحس بشعور حقيقي فكل ثانية ولقطة.»'
+                      : language === 'fr'
+                      ? '« Le montage ne consiste pas seulement à maîtriser des raccourcis logiciels ; il s\'agit de faire ressentir une émotion inattendue au spectateur, image par image. »'
+                      : '"Cinematic editing is never about just pressing software buttons; it is about making an audience feel something authentic and compelling, frame by frame."'}
+                  </blockquote>
+
+                  <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                    {language === 'ar'
+                      ? 'خبرة تزيد عن 8 سنوات في الإخراج التجاري، إنتاج محتوى الوثائقيات، وإعلانات السوشل ميديا. قام بتدريب أكثر من 610 طالب في جميع ولايات الجزائر على أحدث أساليب Adobe Premiere Pro و After Effects.'
+                      : language === 'fr'
+                      ? 'Plus de 8 ans d\'expérience dans la réalisation commerciale, les documentaires et les formats digitaux. Plus de 610 créateurs formés à travers toute l\'Algérie aux workflows Premiere Pro & After Effects.'
+                      : 'Over 8 years directing commercial campaigns, brand narratives, and digital masterclasses. Having trained 610+ creators across Algeria and North Africa to master Adobe Premiere Pro and After Effects.'}
+                  </p>
+                </div>
+
+                <div className="pt-6 mt-6 border-t border-purple-900/20 relative z-10 flex items-center justify-between gap-4 flex-wrap">
+                  <div className="flex items-center gap-2">
+                    <Award className="w-5 h-5 text-purple-400" />
+                    <span className="text-xs font-mono font-bold text-zinc-300">
+                      {language === 'ar' ? 'شهادة معتمدة من الأكاديمية' : language === 'fr' ? 'Certificat vérifié Cutscene' : 'Cutscene Verified Certification'}
+                    </span>
+                  </div>
+                  <Link
+                    to="/support"
+                    className="text-xs font-bold text-purple-400 hover:text-purple-300 flex items-center gap-1 transition-colors"
+                  >
+                    <span>{language === 'ar' ? 'تواصل مع المدرب' : language === 'fr' ? 'Contacter' : 'Get in Touch'}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </GlowingCard>
+            </div>
+
+            {/* Right: 4 Core Pillars Grid */}
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Pillar 1 */}
+              <div className="bg-zinc-950/70 border border-purple-900/25 rounded-2xl p-6 flex flex-col justify-between hover:border-purple-600/40 transition-all">
+                <div className="space-y-3">
+                  <div className="w-10 h-10 rounded-xl bg-purple-600/15 border border-purple-500/20 flex items-center justify-center text-purple-400">
+                    <Film className="w-5 h-5" />
+                  </div>
+                  <h4 className="text-base sm:text-lg font-black text-white">
+                    {language === 'ar' ? 'مشاريع واقعية ومواد خام حقيقية' : language === 'fr' ? 'Rushs réels & Projets Commerciaux' : 'Real Commercial Project Raws'}
+                  </h4>
+                  <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed font-light">
+                    {language === 'ar'
+                      ? 'ما نخدموش بلقطات مجانية مكررة؛ تتعلم على فيديوهات احترافية مصورة بكاميرات سينمائية مع مسارات صوتية ومخططات عمل حقيقية.'
+                      : language === 'fr'
+                      ? 'Pas de clips génériques : travaillez sur de vrais rushs RAW professionnels avec pistes audio multicanales et briefs de marques.'
+                      : 'No generic stock footage. Practice with authentic multicamera RAW clips, multitrack foley stems, and real commercial client briefs.'}
+                  </p>
+                </div>
+              </div>
+
+              {/* Pillar 2 */}
+              <div className="bg-zinc-950/70 border border-purple-900/25 rounded-2xl p-6 flex flex-col justify-between hover:border-purple-600/40 transition-all">
+                <div className="space-y-3">
+                  <div className="w-10 h-10 rounded-xl bg-purple-600/15 border border-purple-500/20 flex items-center justify-center text-purple-400">
+                    <CheckCircle2 className="w-5 h-5" />
+                  </div>
+                  <h4 className="text-base sm:text-lg font-black text-white">
+                    {language === 'ar' ? 'تصحيح ومراجعة دقيقة للتمارين' : language === 'fr' ? 'Retours & Corrections Précises' : 'Direct Cut-by-Cut Mentorship'}
+                  </h4>
+                  <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed font-light">
+                    {language === 'ar'
+                      ? 'كل تمرين تقدمه يخضع للتقييم بالملاحظات الزمنية المحددة لتصحيح أخطاء الإيقاع، تدريج الألوان، وقواعد الانتقال.'
+                      : language === 'fr'
+                      ? 'Chaque devoir rendu reçoit une analyse détaillée avec points temporels pour perfectionner vos rythmes et vos découpes.'
+                      : 'Every homework cut is evaluated with frame-specific feedback, identifying pacing flaws, audio mismatches, and visual rhythm.'}
+                  </p>
+                </div>
+              </div>
+
+              {/* Pillar 3 */}
+              <div className="bg-zinc-950/70 border border-purple-900/25 rounded-2xl p-6 flex flex-col justify-between hover:border-purple-600/40 transition-all">
+                <div className="space-y-3">
+                  <div className="w-10 h-10 rounded-xl bg-purple-600/15 border border-purple-500/20 flex items-center justify-center text-purple-400">
+                    <Layers className="w-5 h-5" />
+                  </div>
+                  <h4 className="text-base sm:text-lg font-black text-white">
+                    {language === 'ar' ? 'شرح بالدارجة الجزائرية الواضحة' : language === 'fr' ? 'Pédagogie Native & Bilingue' : 'Native Darija & Global Standards'}
+                  </h4>
+                  <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed font-light">
+                    {language === 'ar'
+                      ? 'المصطلحات العالمية تشرح بدقة دون تعقيد فلسفي، بلغة يفهمها صانع المحتوى الجزائري والعربي وتطبق مباشرة على الشاشة.'
+                      : language === 'fr'
+                      ? 'Les concepts techniques les plus pointus sont vulgarisés clairement, combinant terminologie internationale et explication intuitive.'
+                      : 'High-level cinematic concepts broken down without confusing academic jargon—combining global terms with native, intuitive delivery.'}
+                  </p>
+                </div>
+              </div>
+
+              {/* Pillar 4 */}
+              <div className="bg-zinc-950/70 border border-purple-900/25 rounded-2xl p-6 flex flex-col justify-between hover:border-purple-600/40 transition-all">
+                <div className="space-y-3">
+                  <div className="w-10 h-10 rounded-xl bg-purple-600/15 border border-purple-500/20 flex items-center justify-center text-purple-400">
+                    <Trophy className="w-5 h-5" />
+                  </div>
+                  <h4 className="text-base sm:text-lg font-black text-white">
+                    {language === 'ar' ? 'خارطة طريق للعمل الحر والربح' : language === 'fr' ? 'Monétisation & Carrière Freelance' : 'Freelance & Career Monetization'}
+                  </h4>
+                  <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed font-light">
+                    {language === 'ar'
+                      ? 'كيف تسعّر خدماتك بالدينار وبالعملات الصعبة، كيف تتعامل مع العملاء، وكيف تصنع بورتفوليو احترافي يفتح لك أبواب التعاقد.'
+                      : language === 'fr'
+                      ? 'Apprenez à fixer vos tarifs en DZD et devises, à rédiger des contrats, et à monter un portfolio irrésistible pour décrocher des missions.'
+                      : 'Actionable guidance on quoting rates in DZD/USD, pitching brands, contracts, client revisions, and launching your freelance studio.'}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Quick CTA banner */}
+          <div className="rounded-2xl border border-purple-900/30 bg-purple-950/20 p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left">
+            <div>
+              <h4 className="text-lg sm:text-xl font-bold text-white mb-1">
+                {language === 'ar' ? 'جاهز تبدأ رحلتك وتطور مهاراتك للمستوى الاحترافي؟' : language === 'fr' ? 'Prêt à propulser votre niveau de montage ?' : 'Ready to Elevate Your Editing Craft?'}
+              </h4>
+              <p className="text-xs sm:text-sm text-zinc-400">
+                {language === 'ar' ? 'انضم إلى دورتنا الرائدة، واحصل على وصول مدى الحياة ومتابعة مباشرة.' : language === 'fr' ? 'Rejoignez nos programmes phares avec accès à vie et mentorat continu.' : 'Enroll in our flagship masterclass and unlock lifetime access with active mentor support.'}
+              </p>
+            </div>
+            <div className="flex items-center gap-3 shrink-0">
+              <SparkleButton to="/courses" className="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider">
+                {language === 'ar' ? 'استكشف الدورات' : language === 'fr' ? 'Voir les cours' : 'Browse Courses'}
+              </SparkleButton>
+              <Link to="/support" className="px-5 py-2.5 rounded-xl text-xs font-bold text-zinc-300 hover:text-white bg-zinc-900/80 hover:bg-zinc-800 border border-white/10 uppercase tracking-wider transition-colors">
+                {language === 'ar' ? 'اتصل بنا' : language === 'fr' ? 'Contact' : 'Contact Us'}
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Students Work Section */}
       <section id="students-work" className="py-12 bg-transparent relative overflow-hidden">
@@ -611,13 +825,9 @@ export default function Home() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                  {category.works.map((work: any, i: number) => (
-                    <motion.div 
+                  {category.works.map((work: any) => (
+                    <div 
                       key={work.id}
-                      initial={{ opacity: 0, y: 20 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ delay: i * 0.1 }}
                       className="group"
                     >
                       <div 
@@ -627,7 +837,7 @@ export default function Home() {
                         <img 
                           src={work.thumbnail} 
                           alt={work.studentName}
-                          className="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-opacity duration-500"
+                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                           referrerPolicy="no-referrer"
                         />
                         {work.videoUrl && (
@@ -650,7 +860,7 @@ export default function Home() {
                           </div>
                         </div>
                       </div>
-                    </motion.div>
+                    </div>
                   ))}
                 </div>
               </div>
@@ -660,45 +870,42 @@ export default function Home() {
       </section>
 
       {/* Video Overlay Modal */}
-      <AnimatePresence>
-        {activeVideoUrl && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/95 backdrop-blur-md flex items-center justify-center p-4 z-[9999] flex-col"
-          >
-            <div className="relative w-full max-w-4xl aspect-video bg-zinc-950 rounded-2xl overflow-hidden border border-purple-900/40">
-              <button
-                onClick={() => setActiveVideoUrl(null)}
-                className="absolute top-4 right-4 p-2 bg-black/60 hover:bg-black text-white rounded-md transition-all border border-white/10 z-50 cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
+      {activeVideoUrl && (
+        <div
+          className="fixed inset-0 bg-black/95 backdrop-blur-md flex items-center justify-center p-4 z-[9999] flex-col"
+        >
+          <div className="relative w-full max-w-4xl aspect-video bg-zinc-950 rounded-2xl overflow-hidden border border-purple-900/40">
+            <button
+              onClick={() => setActiveVideoUrl(null)}
+              className="absolute top-4 right-4 p-2 bg-black/60 hover:bg-black text-white rounded-md transition-all border border-white/10 z-50 cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
 
-              {activeVideoUrl.toLowerCase().endsWith('.mp4') || 
-               activeVideoUrl.toLowerCase().endsWith('.webm') || 
-               activeVideoUrl.toLowerCase().endsWith('.mov') || 
-               activeVideoUrl.toLowerCase().endsWith('.m4v') ? (
-                <video
-                  src={activeVideoUrl}
-                  className="w-full h-full object-contain"
-                  controls
-                  autoPlay
-                />
-              ) : (
-                <iframe
-                  src={getEmbedVideoUrl(activeVideoUrl)}
-                  className="w-full h-full border-0"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  title="Video Player"
-                />
-              )}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            {activeVideoUrl.toLowerCase().endsWith('.mp4') || 
+             activeVideoUrl.toLowerCase().endsWith('.webm') || 
+             activeVideoUrl.toLowerCase().endsWith('.mov') || 
+             activeVideoUrl.toLowerCase().endsWith('.m4v') ? (
+              <video
+                src={activeVideoUrl}
+                className="w-full h-full object-contain"
+                controls
+                autoPlay
+                preload="auto"
+              />
+            ) : (
+              <iframe
+                src={getEmbedVideoUrl(activeVideoUrl)}
+                className="w-full h-full border-0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                loading="eager"
+                title="Video Player"
+              />
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

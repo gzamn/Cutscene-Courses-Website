@@ -12,7 +12,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   // Section visibility controls: Hidden by default as requested by user
   isCommunityVisible: false,
   isPlansVisible: false,
-  isStoreVisible: true,
+  isStoreVisible: false,
   isResourcesVisible: true,
 
   // Custom text for coming soon / under preparation states
@@ -57,6 +57,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           // Explicit priority: if undefined or false, default to false (hidden)
           isCommunityVisible: data.isCommunityVisible === true,
           isPlansVisible: data.isPlansVisible === true && data.isPlansComingSoon !== true,
+          isStoreVisible: data.isStoreVisible === true,
         });
       } else {
         // Initialize default document

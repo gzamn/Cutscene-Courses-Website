@@ -13,6 +13,7 @@ const translations: Record<Language, Record<string, string>> = {
   en: {
     'nav.home': 'Home',
     'nav.courses': 'Courses',
+    'nav.about': 'About',
     'nav.community': 'Community',
     'nav.plans': 'Plans',
     'nav.store': 'Store',
@@ -210,6 +211,7 @@ const translations: Record<Language, Record<string, string>> = {
   fr: {
     'nav.home': 'Accueil',
     'nav.courses': 'Cours',
+    'nav.about': 'À propos',
     'nav.community': 'Communauté',
     'nav.plans': 'Formules',
     'nav.store': 'Boutique',
@@ -407,6 +409,7 @@ const translations: Record<Language, Record<string, string>> = {
   ar: {
     'nav.home': 'الرئيسية',
     'nav.courses': 'الدورات',
+    'nav.about': 'من نحن',
     'nav.community': 'المجتمع',
     'nav.plans': 'الاشتراكات',
     'nav.store': 'المتجر',

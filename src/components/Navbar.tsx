@@ -1,28 +1,26 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { LogOut, User, LayoutDashboard, Globe, Menu, X } from 'lucide-react';
+import { LogOut, User, LayoutDashboard, Globe, Menu, X, Sun, Moon } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { logout } from '../firebase';
 import { useLanguage } from '../context/LanguageContext';
-import { useRegion } from '../context/RegionContext';
 import { useSiteSettings } from '../context/SettingsContext';
+import { useTheme } from '../context/ThemeContext';
 
 export default function Navbar() {
   const { user, userProfile } = useAuth();
   const { language, setLanguage, t } = useLanguage();
-  const { currentRegion, regions, selectedRegionId, setRegionId } = useRegion();
   const { settings } = useSiteSettings();
+  const { theme, toggleTheme } = useTheme();
   const isAdmin = userProfile?.role === 'admin';
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isLangMenuOpen, setIsLangMenuOpen] = useState(false);
-  const [isRegionMenuOpen, setIsRegionMenuOpen] = useState(false);
   
   const profileMenuRef = useRef<HTMLDivElement>(null);
   const langMenuRef = useRef<HTMLDivElement>(null);
-  const regionMenuRef = useRef<HTMLDivElement>(null);
 
   const avatarUrl = userProfile?.photoURL || userProfile?.avatar || userProfile?.photoUrl || user?.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${user?.uid}`;
 
@@ -33,9 +31,6 @@ export default function Navbar() {
       }
       if (langMenuRef.current && !langMenuRef.current.contains(event.target as Node)) {
         setIsLangMenuOpen(false);
-      }
-      if (regionMenuRef.current && !regionMenuRef.current.contains(event.target as Node)) {
-        setIsRegionMenuOpen(false);
       }
     }
     document.addEventListener('mousedown', handleClickOutside);
@@ -53,20 +48,39 @@ export default function Navbar() {
     }
   };
 
+  const handleNavClick = (path: string) => {
+    setIsOpen(false);
+    if (path === '/#about') {
+      if (window.location.pathname === '/') {
+        const element = document.getElementById('about');
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth' });
+        }
+      } else {
+        navigate('/#about');
+      }
+    }
+  };
+
+  // Nav links: Store is hidden, About is between Resources and Contact
   const allNavLinks = [
     { name: t('nav.home'), path: '/', visible: true },
     { name: t('nav.courses'), path: '/courses', visible: true },
     { name: t('nav.community'), path: '/community', visible: settings.isCommunityVisible },
     { name: t('nav.plans'), path: '/plans', visible: settings.isPlansVisible },
-    { name: t('nav.store'), path: '/store', visible: settings.isStoreVisible !== false },
     { name: t('nav.resources'), path: '/resources', visible: settings.isResourcesVisible !== false },
+    { name: t('nav.about'), path: '/#about', visible: true },
+    { name: t('nav.contact'), path: '/support', visible: true },
   ];
 
-  // If admin, show all links so admin can navigate to manage/preview them, but show hidden tag
-  const navLinks = allNavLinks.filter((link) => link.visible || isAdmin);
+  const navLinks = allNavLinks.filter((link) => link.visible);
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 glass-surface-dark border-b border-white/5">
+    <nav className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-300 border-b ${
+      theme === 'dark'
+        ? 'glass-surface-dark border-purple-900/30'
+        : 'bg-white/85 backdrop-blur-xl border-purple-200/60 shadow-xs'
+    }`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between py-4">
           <div className="flex items-center gap-10">
@@ -77,10 +91,12 @@ export default function Navbar() {
                 className="w-9 h-9 object-cover rounded-xl group-hover:scale-105 transition-transform"
               />
               <div className="flex flex-col">
-                <span className="text-xl font-black tracking-tighter text-white leading-none">
+                <span className={`text-xl font-black tracking-tighter leading-none transition-colors ${
+                  theme === 'dark' ? 'text-white' : 'text-[#1a0b2e]'
+                }`}>
                   CUTSCENE
                 </span>
-                <span className="text-micro text-purple-400">Academy</span>
+                <span className="text-micro text-purple-500 font-bold">Academy</span>
               </div>
             </Link>
 
@@ -90,44 +106,49 @@ export default function Navbar() {
                 <NavLink
                   key={link.path}
                   to={link.path}
+                  onClick={() => handleNavClick(link.path)}
                   className={({ isActive }) => 
-                    `transition-colors font-medium whitespace-nowrap text-sm sm:text-base flex items-center gap-1.5 ${
-                      isActive ? 'text-purple-500' : 'text-gray-300 hover:text-purple-400'
+                    `transition-colors font-semibold whitespace-nowrap text-sm sm:text-base flex items-center gap-1.5 ${
+                      isActive 
+                        ? 'text-purple-600 font-bold' 
+                        : theme === 'dark'
+                          ? 'text-gray-300 hover:text-purple-400'
+                          : 'text-[#352150] hover:text-purple-700'
                     }`
                   }
                 >
                   <span>{link.name}</span>
-                  {!link.visible && isAdmin && (
-                    <span 
-                      title="This section is currently hidden from visitors"
-                      className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/25 uppercase tracking-tight"
-                    >
-                      Hidden
-                    </span>
-                  )}
                 </NavLink>
               ))}
             </div>
           </div>
 
-          {/* Desktop Auth Controls & Language Switcher */}
-          <div className="hidden md:flex items-center gap-4">
-            {/* Language Switcher Hamburger Dropdown */}
+          {/* Desktop Controls (Language, Theme Toggle, Auth) */}
+          <div className="hidden md:flex items-center gap-3">
+            {/* Language Switcher Dropdown */}
             <div className="relative" ref={langMenuRef}>
               <button 
                 onClick={() => setIsLangMenuOpen(!isLangMenuOpen)} 
-                className="flex items-center gap-2 bg-zinc-900/50 hover:bg-zinc-800/80 px-2.5 py-1.5 rounded-xl border border-purple-900/10 text-gray-300 hover:text-white transition-all text-xs font-bold cursor-pointer"
+                className={`flex items-center gap-2 px-2.5 py-1.5 rounded-xl border transition-all text-xs font-bold cursor-pointer ${
+                  theme === 'dark'
+                    ? 'bg-zinc-900/50 hover:bg-zinc-800/80 border-purple-900/20 text-gray-300 hover:text-white'
+                    : 'bg-white/80 hover:bg-white border-purple-300/40 text-[#100020]'
+                }`}
                 title="Change Language"
                 aria-expanded={isLangMenuOpen}
               >
-                <Globe className="w-4 h-4 text-purple-500" />
-                <span className="text-[10px] text-purple-400 font-extrabold tracking-wider bg-purple-500/10 px-1.5 py-0.5 rounded border border-purple-500/10 uppercase">
+                <Globe className="w-4 h-4 text-purple-600" />
+                <span className="text-[10px] text-purple-600 font-extrabold tracking-wider bg-purple-500/10 px-1.5 py-0.5 rounded border border-purple-500/20 uppercase">
                   {language}
                 </span>
               </button>
               
               {isLangMenuOpen && (
-                <div className="absolute right-0 mt-2 py-1.5 px-2 w-28 bg-zinc-950/95 border border-purple-900/25 rounded-2xl shadow-2xl backdrop-blur-md z-50 flex flex-col gap-1 transition-all animate-fade-in">
+                <div className={`absolute right-0 mt-2 py-1.5 px-2 w-28 rounded-2xl shadow-2xl backdrop-blur-md z-50 flex flex-col gap-1 transition-all animate-fade-in ${
+                  theme === 'dark'
+                    ? 'bg-zinc-950/95 border border-purple-900/25'
+                    : 'bg-white/95 border border-purple-300/60 shadow-purple-900/10'
+                }`}>
                   {(['en', 'fr', 'ar'] as const).map((lang) => (
                     <button
                       key={lang}
@@ -137,8 +158,10 @@ export default function Navbar() {
                       }}
                       className={`px-3 py-1.5 text-left text-xs font-bold rounded-lg transition-all flex items-center justify-between ${
                         language === lang 
-                          ? 'bg-purple-650 text-white shadow-xs' 
-                          : 'text-gray-400 hover:text-gray-250 hover:bg-white/5'
+                          ? 'bg-brand-radial text-white shadow-xs' 
+                          : theme === 'dark'
+                            ? 'text-gray-400 hover:text-white hover:bg-white/5'
+                            : 'text-[#382454] hover:text-purple-700 hover:bg-purple-100/50'
                       }`}
                     >
                       <span className="uppercase">{lang}</span>
@@ -149,24 +172,29 @@ export default function Navbar() {
               )}
             </div>
 
-
-
-
-
+            {/* Login / Profile */}
             {user ? (
-              <div className="relative flex items-center ml-2 border-l border-purple-900/10 pl-4" ref={profileMenuRef}>
+              <div className="relative flex items-center ml-1 border-l border-purple-900/20 pl-3" ref={profileMenuRef}>
                 {isUserMenuOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-48 flex flex-col gap-1 bg-zinc-950/95 border border-purple-900/25 p-2 rounded-2xl shadow-2xl backdrop-blur-md z-50 transition-all animate-fade-in">
+                  <div className={`absolute right-0 top-full mt-2 w-48 flex flex-col gap-1 p-2 rounded-2xl shadow-2xl backdrop-blur-md z-50 transition-all animate-fade-in ${
+                    theme === 'dark'
+                      ? 'bg-[#140924]/95 border border-purple-900/25 text-gray-300'
+                      : 'bg-white/95 border border-purple-200 text-[#1a0b2e] shadow-purple-950/10'
+                  }`}>
                     <NavLink
                       to="/dashboard"
                       onClick={() => setIsUserMenuOpen(false)}
                       className={({ isActive }) => 
                         `flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold transition-all w-full text-left ${
-                          isActive ? 'text-purple-400 bg-white/5' : 'text-gray-300 hover:text-purple-400 hover:bg-white/5'
+                          isActive 
+                            ? 'text-purple-600 bg-purple-500/10' 
+                            : theme === 'dark'
+                              ? 'text-gray-300 hover:text-purple-400 hover:bg-white/5'
+                              : 'text-[#392055] hover:text-purple-700 hover:bg-purple-100/50'
                         }`
                       }
                     >
-                      <LayoutDashboard className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                      <LayoutDashboard className="w-3.5 h-3.5 text-purple-600 shrink-0" />
                       <span>{t('nav.dashboard')}</span>
                     </NavLink>
                     
@@ -175,21 +203,25 @@ export default function Navbar() {
                       onClick={() => setIsUserMenuOpen(false)}
                       className={({ isActive }) => 
                         `flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold transition-all w-full text-left ${
-                          isActive ? 'text-purple-400 bg-white/5' : 'text-gray-300 hover:text-purple-400 hover:bg-white/5'
+                          isActive 
+                            ? 'text-purple-600 bg-purple-500/10' 
+                            : theme === 'dark'
+                              ? 'text-gray-300 hover:text-purple-400 hover:bg-white/5'
+                              : 'text-[#392055] hover:text-purple-700 hover:bg-purple-100/50'
                         }`
                       }
                     >
-                      <User className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                      <User className="w-3.5 h-3.5 text-purple-600 shrink-0" />
                       <span>{t('nav.profile')}</span>
                     </NavLink>
 
-                    {userProfile?.role === 'admin' && (
+                    {isAdmin && (
                       <NavLink
                         to="/admin"
                         onClick={() => setIsUserMenuOpen(false)}
                         className={({ isActive }) => 
                           `flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold transition-all border border-purple-900/25 w-full text-left ${
-                            isActive ? 'text-white bg-purple-900/40 border-purple-500/50' : 'text-purple-400 bg-purple-950/20 hover:text-purple-300 hover:bg-purple-900/20'
+                            isActive ? 'text-white bg-purple-900/40 border-purple-500/50' : 'text-purple-500 bg-purple-950/20 hover:text-purple-400 hover:bg-purple-900/20'
                           }`
                         }
                       >
@@ -205,7 +237,7 @@ export default function Navbar() {
                         handleLogout();
                         setIsUserMenuOpen(false);
                       }}
-                      className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-gray-300 hover:text-red-400 hover:bg-red-500/10 transition-all w-full text-left cursor-pointer"
+                      className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-gray-400 hover:text-red-500 hover:bg-red-500/10 transition-all w-full text-left cursor-pointer"
                     >
                       <LogOut className="w-3.5 h-3.5 text-red-500 shrink-0" />
                       <span>{t('nav.logout')}</span>
@@ -213,7 +245,7 @@ export default function Navbar() {
                   </div>
                 )}
 
-                {/* Profile Picture Trigger Theme (Hamburger Icon) */}
+                {/* Profile Picture Trigger */}
                 <button
                   onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
                   className="relative group transition-transform hover:scale-105 active:scale-95 focus:outline-none cursor-pointer shrink-0"
@@ -233,21 +265,53 @@ export default function Navbar() {
               <NavLink
                 to="/login"
                 className={({ isActive }) => 
-                  `ml-2 px-6 py-2 bg-brand-radial rounded-xl font-bold text-sm sm:text-base transition-opacity hover:opacity-90 ${
-                    isActive ? 'opacity-100' : 'opacity-80'
+                  `ml-1 px-6 py-2 bg-brand-radial text-white rounded-xl font-bold text-sm sm:text-base transition-opacity hover:opacity-90 shadow-md shadow-purple-900/20 ${
+                    isActive ? 'opacity-100' : 'opacity-90'
                   }`
                 }
               >
                 {t('nav.login')}
               </NavLink>
             )}
+
+            {/* Theme Toggle (Light / Dark) STRICTLY on the RIGHT of the Login button */}
+            <button
+              onClick={toggleTheme}
+              className={`p-2.5 rounded-xl border transition-all cursor-pointer flex items-center justify-center shrink-0 ${
+                theme === 'dark'
+                  ? 'bg-[#180e2b] hover:bg-[#22143d] border-purple-500/25 text-amber-300 hover:text-amber-200 hover:border-purple-400/50 shadow-inner'
+                  : 'bg-white hover:bg-purple-50/80 border-purple-200 text-purple-900 hover:text-purple-700 shadow-xs'
+              }`}
+              title={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
+              aria-label="Toggle light and dark mode"
+            >
+              {theme === 'dark' ? (
+                <Sun className="w-4 h-4 transition-transform hover:rotate-45" />
+              ) : (
+                <Moon className="w-4 h-4 transition-transform hover:-rotate-12" />
+              )}
+            </button>
           </div>
 
-          {/* Mobile hamburger menu button */}
-          <div className="flex md:hidden items-center gap-1.5">
+          {/* Mobile controls */}
+          <div className="flex md:hidden items-center gap-2">
+            <button
+              onClick={toggleTheme}
+              className={`p-2 rounded-xl border transition-all cursor-pointer flex items-center justify-center ${
+                theme === 'dark'
+                  ? 'bg-[#180e2b] border-purple-900/30 text-amber-300'
+                  : 'bg-white border-purple-200 text-purple-900 shadow-xs'
+              }`}
+              title={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
+              aria-label="Toggle light and dark mode"
+            >
+              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
             <button
               onClick={() => setIsOpen(!isOpen)}
-              className="p-2 text-gray-400 hover:text-white transition-colors focus:outline-none"
+              className={`p-2 transition-colors focus:outline-none ${
+                theme === 'dark' ? 'text-gray-300 hover:text-white' : 'text-[#1a0b2e] hover:text-purple-700'
+              }`}
               aria-label="Toggle Menu"
             >
               {isOpen ? <X className="w-6 h-6 animate-fade-in" /> : <Menu className="w-6 h-6 animate-fade-in" />}
@@ -257,37 +321,34 @@ export default function Navbar() {
 
         {/* Mobile menu panel */}
         {isOpen && (
-          <div className="md:hidden py-4 border-t border-purple-900/10 flex flex-col gap-4 animate-fade-in">
+          <div className={`md:hidden py-4 border-t flex flex-col gap-4 animate-fade-in ${
+            theme === 'dark' ? 'border-purple-900/10' : 'border-purple-300/30'
+          }`}>
             {/* Mobile Nav Links */}
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-2">
               {navLinks.map((link) => (
                 <NavLink
                   key={link.path}
                   to={link.path}
-                  onClick={() => setIsOpen(false)}
+                  onClick={() => handleNavClick(link.path)}
                   className={({ isActive }) => 
-                    `transition-colors font-medium text-base py-2 border-b border-white/5 flex items-center justify-between ${
-                      isActive ? 'text-purple-500' : 'text-gray-300 hover:text-purple-400'
+                    `transition-colors font-semibold text-base py-2.5 px-2 rounded-lg flex items-center justify-between ${
+                      isActive 
+                        ? 'text-purple-600 bg-purple-500/10 font-bold' 
+                        : theme === 'dark'
+                          ? 'text-gray-300 hover:text-purple-400'
+                          : 'text-[#2a1742] hover:text-purple-700'
                     }`
                   }
                 >
                   <span>{link.name}</span>
-                  {!link.visible && isAdmin && (
-                    <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/25 uppercase tracking-tight">
-                      Hidden
-                    </span>
-                  )}
                 </NavLink>
               ))}
-              {userProfile?.role === 'admin' && (
+              {isAdmin && (
                 <NavLink
                   to="/admin"
                   onClick={() => setIsOpen(false)}
-                  className={({ isActive }) => 
-                    `transition-colors font-semibold text-base flex items-center gap-2 py-2 border-b border-white/5 ${
-                      isActive ? 'text-purple-300' : 'text-purple-400 hover:text-purple-300'
-                    }`
-                  }
+                  className="transition-colors font-semibold text-base flex items-center gap-2 py-2 px-2 text-purple-400 hover:text-purple-300"
                 >
                   <span className="w-1.5 h-1.5 rounded-full bg-purple-500 shadow-md shadow-purple-500/50 animate-pulse" />
                   Admin Portal
@@ -295,13 +356,17 @@ export default function Navbar() {
               )}
             </div>
 
-            {/* Mobile Actions (Language + Auth) */}
-            <div className="flex flex-col gap-4 pt-2">
+            {/* Mobile Actions (Language + Theme + Auth) */}
+            <div className="flex flex-col gap-3 pt-2 border-t border-purple-900/10">
               {/* Language Switcher */}
-              <div className="flex items-center justify-between bg-zinc-900/50 p-2 rounded-xl border border-purple-900/20">
-                <span className="text-sm text-gray-400 flex items-center gap-2">
-                  <Globe className="w-4 h-4 text-purple-500" />
-                  Select Language
+              <div className={`flex items-center justify-between p-2.5 rounded-xl border ${
+                theme === 'dark'
+                  ? 'bg-[#140924]/60 border-purple-900/25 text-gray-300'
+                  : 'bg-white/90 border-purple-200 text-[#1a0b2e]'
+              }`}>
+                <span className="text-xs font-bold flex items-center gap-2">
+                  <Globe className="w-4 h-4 text-purple-600" />
+                  Language
                 </span>
                 <div className="flex items-center gap-1">
                   {(['en', 'fr', 'ar'] as const).map((lang) => (
@@ -311,10 +376,12 @@ export default function Navbar() {
                         setLanguage(lang);
                         setIsOpen(false);
                       }}
-                      className={`px-2.5 py-1 text-xs font-bold rounded transition-all ${
+                      className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all ${
                         language === lang 
-                          ? 'bg-purple-600 text-white' 
-                          : 'text-gray-500 hover:text-gray-300'
+                          ? 'bg-brand-radial text-white' 
+                          : theme === 'dark'
+                            ? 'text-gray-400 hover:text-gray-200'
+                            : 'text-[#392055] hover:text-purple-700'
                       }`}
                     >
                       {lang.toUpperCase()}
@@ -323,33 +390,59 @@ export default function Navbar() {
                 </div>
               </div>
 
-
+              {/* Theme Toggle in Mobile Menu */}
+              <div className={`flex items-center justify-between p-2.5 rounded-xl border ${
+                theme === 'dark'
+                  ? 'bg-[#140924]/60 border-purple-900/25 text-gray-300'
+                  : 'bg-white/90 border-purple-200 text-[#1a0b2e]'
+              }`}>
+                <span className="text-xs font-bold flex items-center gap-2">
+                  {theme === 'dark' ? <Moon className="w-4 h-4 text-purple-400" /> : <Sun className="w-4 h-4 text-amber-500" />}
+                  Theme
+                </span>
+                <div className="flex items-center gap-1 bg-purple-500/10 p-1 rounded-lg">
+                  <button
+                    onClick={() => { if (theme !== 'light') toggleTheme(); }}
+                    className={`px-3 py-1 text-xs font-bold rounded-md transition-all flex items-center gap-1.5 ${
+                      theme === 'light'
+                        ? 'bg-white text-purple-950 shadow-xs'
+                        : 'text-gray-400 hover:text-white'
+                    }`}
+                  >
+                    <Sun className="w-3.5 h-3.5 text-amber-500" />
+                    Light
+                  </button>
+                  <button
+                    onClick={() => { if (theme !== 'dark') toggleTheme(); }}
+                    className={`px-3 py-1 text-xs font-bold rounded-md transition-all flex items-center gap-1.5 ${
+                      theme === 'dark'
+                        ? 'bg-brand-radial text-white shadow-xs'
+                        : 'text-gray-600 hover:text-purple-950'
+                    }`}
+                  >
+                    <Moon className="w-3.5 h-3.5" />
+                    Dark
+                  </button>
+                </div>
+              </div>
 
               {/* User Session */}
               {user ? (
-                <div className="flex flex-col gap-3">
+                <div className="flex flex-col gap-2 pt-2">
                   <NavLink
                     to="/dashboard"
                     onClick={() => setIsOpen(false)}
-                    className={({ isActive }) => 
-                      `flex items-center gap-3 py-2 border-b border-white/5 transition-colors font-medium text-base ${
-                        isActive ? 'text-purple-500' : 'text-gray-300 hover:text-purple-400'
-                      }`
-                    }
+                    className="flex items-center gap-3 py-2 px-2 rounded-lg font-medium text-sm text-gray-300 hover:text-purple-400"
                   >
-                    <LayoutDashboard className="w-5 h-5 text-purple-500" />
+                    <LayoutDashboard className="w-4 h-4 text-purple-500" />
                     <span>{t('nav.dashboard')}</span>
                   </NavLink>
                   <NavLink
                     to="/profile"
                     onClick={() => setIsOpen(false)}
-                    className={({ isActive }) => 
-                      `flex items-center gap-3 py-2 border-b border-white/5 transition-colors font-medium text-base ${
-                        isActive ? 'text-purple-500' : 'text-gray-300 hover:text-purple-400'
-                      }`
-                    }
+                    className="flex items-center gap-3 py-2 px-2 rounded-lg font-medium text-sm text-gray-300 hover:text-purple-400"
                   >
-                    <User className="w-5 h-5 text-purple-500" />
+                    <User className="w-4 h-4 text-purple-500" />
                     <span>{t('nav.profile')}</span>
                   </NavLink>
                   <button 
@@ -357,9 +450,9 @@ export default function Navbar() {
                       handleLogout();
                       setIsOpen(false);
                     }}
-                    className="flex items-center gap-3 py-2 text-gray-300 hover:text-red-400 transition-colors font-medium text-base text-left"
+                    className="flex items-center gap-3 py-2 px-2 rounded-lg text-red-400 hover:bg-red-500/10 font-medium text-sm text-left"
                   >
-                    <LogOut className="w-5 h-5 text-red-500" />
+                    <LogOut className="w-4 h-4 text-red-500" />
                     <span>{t('nav.logout')}</span>
                   </button>
                 </div>
@@ -367,7 +460,7 @@ export default function Navbar() {
                 <NavLink
                   to="/login"
                   onClick={() => setIsOpen(false)}
-                  className="w-full text-center px-6 py-3 bg-brand-radial rounded-xl font-bold text-base transition-opacity hover:opacity-90 text-white block"
+                  className="w-full text-center px-6 py-3 bg-brand-radial rounded-xl font-bold text-base transition-opacity hover:opacity-90 text-white block shadow-lg shadow-purple-900/30"
                 >
                   {t('nav.login')}
                 </NavLink>

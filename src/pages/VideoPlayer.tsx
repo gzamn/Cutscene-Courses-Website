@@ -3,7 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowLeft, ArrowRight, Play, FileText, Dumbbell, CheckCircle2, Loader2, Upload, Send, Bot, User, Star, Trash2, Lock, ShieldAlert, MessageSquare, Bell, Clock, Edit2, Save, X, HelpCircle, Trophy, Check, ChevronRight, Flame } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { db, storage, handleFirestoreError, OperationType, collection, query, where, onSnapshot, addDoc, getDocs, updateDoc, doc, setDoc, deleteDoc, getDoc, ref, uploadBytes, getDownloadURL } from '../firebase';
+import { db, storage, handleFirestoreError, OperationType, collection, query, where, onSnapshot, addDoc, getDocs, updateDoc, doc, setDoc, deleteDoc, getDoc, ref, uploadBytes, getDownloadURL, DEFAULT_COURSES } from '../firebase';
 import { useLanguage } from '../context/LanguageContext';
 import { useToast } from '../context/ToastContext';
 import { SparkleButton, RainbowButton } from '../components/AnimatedButtons';
@@ -92,7 +92,8 @@ export default function VideoPlayer() {
   const { toast } = useToast();
   const navigate = useNavigate();
   
-  const [course, setCourse] = useState<any>(null);
+  const defaultCourse = useMemo(() => DEFAULT_COURSES.find(c => c.id === id) || (id === '1' ? DEFAULT_COURSES[0] : null), [id]);
+  const [course, setCourse] = useState<any>(() => defaultCourse || null);
   const [currentQuiz, setCurrentQuiz] = useState<any>({ id: `quiz_session_${chapter || '1'}`, title: `Session ${chapter || '1'} Quiz` });
   const [quizPassed, setQuizPassed] = useState<boolean>(false);
   const [quizAttemptsCount, setQuizAttemptsCount] = useState<number>(0);
@@ -101,7 +102,7 @@ export default function VideoPlayer() {
   const [checkingQuiz, setCheckingQuiz] = useState<boolean>(true);
   const [isCompleted, setIsCompleted] = useState(false);
   const [isEnrolled, setIsEnrolled] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [showSuccessAlert, setShowSuccessAlert] = useState(false);
   
@@ -125,7 +126,7 @@ export default function VideoPlayer() {
   const ytPlayerRef = useRef<any>(null);
 
   // Watch progress states & refs
-  const [initialSeekTime, setInitialSeekTime] = useState<number | null>(null);
+  const [initialSeekTime, setInitialSeekTime] = useState<number>(0);
   const lastSavedTimeRef = useRef<number>(0);
 
   // BunnyCDN upload states
@@ -624,7 +625,6 @@ export default function VideoPlayer() {
       return;
     }
 
-    setInitialSeekTime(null);
     lastSavedTimeRef.current = 0;
 
     let isSubscribed = true;
@@ -747,6 +747,8 @@ export default function VideoPlayer() {
         }
       } catch (error) {
         console.error('Error fetching course:', error);
+      } finally {
+        if (isSubscribed) setLoading(false);
       }
     };
     fetchCourse();
@@ -805,16 +807,11 @@ export default function VideoPlayer() {
       setIsCompleted(false);
     }
 
-    const timer = setTimeout(() => {
-      if (isSubscribed) setLoading(false);
-    }, 1200);
-
     return () => {
       isSubscribed = false;
       unsubEnrollment();
       unsubProgress();
       unsubVideos();
-      clearTimeout(timer);
     };
   }, [user, id, chapter, type]);
 
@@ -1305,7 +1302,7 @@ export default function VideoPlayer() {
     }
   };
 
-  if (loading || initialSeekTime === null) {
+  if (loading && !course) {
     return (
       <div className="min-h-screen bg-black flex items-center justify-center text-white">
         <div className="w-12 h-12 border-4 border-purple-600 border-t-transparent rounded-full animate-spin" />
@@ -1390,6 +1387,7 @@ export default function VideoPlayer() {
                     frameBorder="0"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen
+                    loading="eager"
                     className="w-full h-full"
                   />
                 </div>

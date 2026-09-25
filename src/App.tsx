@@ -28,6 +28,7 @@ import { LanguageProvider } from './context/LanguageContext';
 import { RegionProvider } from './context/RegionContext';
 import { ToastProvider } from './context/ToastContext';
 import { SettingsProvider } from './context/SettingsContext';
+import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { useEffect } from 'react';
 import { runOneTimeMigration } from './firebase';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -36,14 +37,14 @@ import { motion, AnimatePresence } from 'motion/react';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
-  if (loading) return <div className="min-h-screen bg-[#0D0B1E] flex items-center justify-center text-white">Loading...</div>;
+  if (loading) return <div className="min-h-screen bg-[#0b0514] flex items-center justify-center text-white">Loading...</div>;
   if (!user) return <Navigate to="/login" replace />;
   return <>{children}</>;
 }
 
 function AdminRoute({ children }: { children: React.ReactNode }) {
   const { user, userProfile, loading } = useAuth();
-  if (loading) return <div className="min-h-screen bg-[#0D0B1E] flex items-center justify-center text-white">Loading...</div>;
+  if (loading) return <div className="min-h-screen bg-[#0b0514] flex items-center justify-center text-white">Loading...</div>;
   if (!user) return <Navigate to="/login" replace />;
   if (!userProfile || userProfile.role !== 'admin') return <Navigate to="/" replace />;
   return <>{children}</>;
@@ -71,6 +72,8 @@ function AnimatedRoutes() {
           <Route path="/resources" element={<Resources />} />
           <Route path="/student-work" element={<StudentWork />} />
           <Route path="/courses/:id" element={<CourseDetail />} />
+          <Route path="/about" element={<Navigate to="/#about" replace />} />
+          <Route path="/contact" element={<Support />} />
           <Route path="/support" element={<Support />} />
           <Route path="/login" element={<Login />} />
           <Route path="/payment" element={<Payment />} />
@@ -93,41 +96,63 @@ function AnimatedRoutes() {
   );
 }
 
+function MainLayout() {
+  const { theme } = useTheme();
+
+  return (
+    <Router>
+      <ScrollToTop />
+      <SEOHead />
+      <div 
+        className={`min-h-screen relative selection:bg-purple-500/30 selection:text-purple-200 transition-colors duration-300 ${
+          theme === 'dark' ? 'text-[#fbfaff]' : 'text-[#1a0b2e]'
+        }`}
+      >
+        {/* Global Screen Canvas: Proper Purplish Ambiance */}
+        <div 
+          className="fixed inset-0 pointer-events-none overflow-hidden z-0 transition-colors duration-500"
+          style={{ 
+            backgroundColor: theme === 'dark' ? '#0b0514' : '#f7f4fb',
+            backgroundImage: theme === 'dark'
+              ? 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(147, 51, 234, 0.15), transparent 70%), radial-gradient(circle at 100% 70%, rgba(120, 30, 200, 0.08), transparent 45%)'
+              : 'radial-gradient(ellipse 80% 50% at 50% -10%, rgba(192, 132, 252, 0.14), transparent 70%), radial-gradient(circle at 100% 70%, rgba(168, 85, 247, 0.06), transparent 50%)'
+          }}
+        />
+
+        <div className="relative z-10">
+          <Navbar />
+          <main>
+            <ErrorBoundary>
+              <AnimatedRoutes />
+            </ErrorBoundary>
+          </main>
+          <Footer />
+          <ContinueWatchingWidget />
+        </div>
+      </div>
+    </Router>
+  );
+}
+
 function App() {
   useEffect(() => {
     runOneTimeMigration();
   }, []);
 
   return (
-    <LanguageProvider>
-      <RegionProvider>
-        <ToastProvider>
-          <SettingsProvider>
-            <AuthProvider>
-              <Router>
-              <ScrollToTop />
-              <SEOHead />
-              <div className="min-h-screen text-white selection:bg-purple-500/30 selection:text-purple-200 relative">
-                {/* Global Background (Matte Dark Purple/Black Canvas) */}
-                <div className="fixed inset-0 pointer-events-none overflow-hidden z-0 bg-[#090514]" />
-
-                <div className="relative z-10">
-                  <Navbar />
-                  <main>
-                    <ErrorBoundary>
-                      <AnimatedRoutes />
-                    </ErrorBoundary>
-                  </main>
-                  <Footer />
-                  <ContinueWatchingWidget />
-                </div>
-              </div>
-            </Router>
-          </AuthProvider>
-        </SettingsProvider>
-      </ToastProvider>
-    </RegionProvider>
-  </LanguageProvider>
+    <ThemeProvider>
+      <LanguageProvider>
+        <RegionProvider>
+          <ToastProvider>
+            <SettingsProvider>
+              <AuthProvider>
+                <MainLayout />
+              </AuthProvider>
+            </SettingsProvider>
+          </ToastProvider>
+        </RegionProvider>
+      </LanguageProvider>
+    </ThemeProvider>
   );
 }
 

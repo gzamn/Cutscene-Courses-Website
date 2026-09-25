@@ -2,11 +2,12 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useAuth } from '../context/AuthContext';
 import { db, storage, handleFirestoreError, OperationType, collection, query, where, onSnapshot, addDoc, doc, updateDoc, deleteDoc, getDocs, ref, uploadBytes, getDownloadURL } from '../firebase';
-import { BookOpen, Trophy, Clock, Star, Upload, Trash2, CheckCircle2, PlayCircle, Download, ExternalLink, Lock, FolderOpen, Share2, Loader2, X, Sparkles, ShieldAlert, Award, FileText, Eye, EyeOff, Copy, Check, Key, Flame } from 'lucide-react';
+import { BookOpen, Trophy, Clock, Star, Upload, Trash2, CheckCircle2, PlayCircle, Download, ExternalLink, Lock, FolderOpen, Share2, Loader2, X, Sparkles, ShieldAlert, Award, FileText, Eye, EyeOff, Copy, Check, Key, Flame, GraduationCap } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { SparkleButton, RainbowButton } from '../components/AnimatedButtons';
 import ProgressAnalytics from '../components/ProgressAnalytics';
+import CourseProgressTracker from '../components/CourseProgressTracker';
 import Resources from './Resources';
 
 export default function Dashboard() {
@@ -1171,6 +1172,18 @@ export default function Dashboard() {
               </button>
 
               <button
+                onClick={() => setActiveTab('tracker')}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold tracking-wide transition-all duration-200 cursor-pointer ${
+                  activeTab === 'tracker'
+                    ? 'bg-purple-950/45 text-purple-350 border border-purple-500/20 shadow-md'
+                    : 'text-gray-400 hover:text-white hover:bg-white/5 border border-transparent'
+                }`}
+              >
+                <GraduationCap className="w-4 h-4" />
+                <span>Progress Tracker</span>
+              </button>
+
+              <button
                 onClick={() => setActiveTab('courses')}
                 className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold tracking-wide transition-all duration-200 cursor-pointer ${
                   activeTab === 'courses'
@@ -1247,13 +1260,44 @@ export default function Dashboard() {
           {/* Main Content: Courses & Videos */}
           <div className="flex-grow min-w-0 w-full space-y-8">
             {activeTab === 'overview' && (
-              <ProgressAnalytics 
+              <>
+                <CourseProgressTracker 
+                  enrollments={enrollments} 
+                  progress={progress} 
+                  courses={firestoreCourses} 
+                  chaptersCountMap={chaptersCountMap} 
+                  certificates={certificates}
+                  quizzes={quizzes}
+                  quizAttempts={quizAttempts}
+                  onShareProgress={handleShareProgress}
+                  onViewCertificate={handleOpenCertificate}
+                  streak={streak}
+                />
+
+                <ProgressAnalytics 
+                  enrollments={enrollments} 
+                  progress={progress} 
+                  courses={firestoreCourses} 
+                  chaptersCountMap={chaptersCountMap} 
+                  quizzes={quizzes}
+                  quizAttempts={quizAttempts}
+                  streak={streak}
+                />
+              </>
+            )}
+
+            {/* Dedicated Progress Tracker Tab */}
+            {activeTab === 'tracker' && (
+              <CourseProgressTracker 
                 enrollments={enrollments} 
                 progress={progress} 
                 courses={firestoreCourses} 
                 chaptersCountMap={chaptersCountMap} 
+                certificates={certificates}
                 quizzes={quizzes}
                 quizAttempts={quizAttempts}
+                onShareProgress={handleShareProgress}
+                onViewCertificate={handleOpenCertificate}
                 streak={streak}
               />
             )}

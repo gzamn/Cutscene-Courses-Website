@@ -1390,6 +1390,7 @@ export default function Community() {
                     title={stream.title}
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
+                    loading="eager"
                     className="w-full h-full border-0"
                   />
                 </div>

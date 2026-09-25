@@ -336,6 +336,7 @@ export function DirectBunnyUploader({
                 src={mediaUrl}
                 controls
                 playsInline
+                preload="auto"
                 poster={thumbnailUrl || undefined}
                 className="w-full h-full object-contain"
               />
@@ -347,6 +348,7 @@ export function DirectBunnyUploader({
                 className="w-full h-full border-0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
+                loading="eager"
                 title="Video Preview"
               />
             </div>
