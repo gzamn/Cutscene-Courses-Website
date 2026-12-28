@@ -31,6 +31,7 @@ import ChargilyPayPanel from '../components/ChargilyPayPanel';
 import {
   CHARGILY_METHOD_ID,
   ChargilyCardMethod,
+  PaymentGatewayId,
   ensureChargilyMethod,
   startChargilyCheckout,
 } from '../utils/chargily';
@@ -65,6 +66,7 @@ export default function Plans() {
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [step, setStep] = useState<'info' | 'payment'>('info');
   const [selectedMethod, setSelectedMethod] = useState<string>('');
+  const [selectedGateway, setSelectedGateway] = useState<PaymentGatewayId>('chargily');
   const [chargilyCardMethod, setChargilyCardMethod] = useState<ChargilyCardMethod>('edahabia');
   const [chargilyError, setChargilyError] = useState<string>('');
   const [processing, setProcessing] = useState(false);
@@ -300,6 +302,7 @@ export default function Plans() {
     try {
       if (!isFree && isChargilySelected) {
         const checkout = await startChargilyCheckout({
+          gateway: selectedGateway,
           orderType: 'plan',
           itemId: selectedPlan.id,
           itemTitle: selectedPlan.name,
@@ -719,6 +722,8 @@ export default function Plans() {
 
                   {isChargilySelected ? (
                     <ChargilyPayPanel
+                      selectedGateway={selectedGateway}
+                      onSelectGateway={setSelectedGateway}
                       selectedCard={chargilyCardMethod}
                       onSelectCard={setChargilyCardMethod}
                       amountDzd={

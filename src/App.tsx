@@ -8,6 +8,8 @@ import Support from './pages/Support';
 import Login from './pages/Login';
 import Payment from './pages/Payment';
 import PaymentStatus from './pages/PaymentStatus';
+import PaymentSuccess from './pages/PaymentSuccess';
+import PaymentCancel from './pages/PaymentCancel';
 import VideoPlayer from './pages/VideoPlayer';
 import Dashboard from './pages/Dashboard';
 import Profile from './pages/Profile';
@@ -79,6 +81,8 @@ function AnimatedRoutes() {
           <Route path="/support" element={<Support />} />
           <Route path="/login" element={<Login />} />
           <Route path="/payment" element={<Payment />} />
+          <Route path="/payment/success" element={<PaymentSuccess />} />
+          <Route path="/payment/cancel" element={<PaymentCancel />} />
           <Route path="/payment/status" element={<PaymentStatus />} />
           <Route path="/courses/:id/video/:chapter/:type" element={<VideoPlayer />} />
           <Route path="/courses/:id/quiz/:sessionId" element={<QuizPlayer />} />

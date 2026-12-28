@@ -1,35 +1,52 @@
 import { useEffect, useState, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { CheckCircle2, Clock, Loader2, XCircle, ArrowRight, RotateCcw, ShieldCheck } from 'lucide-react';
+import { BellRing, CheckCircle2, Clock, Loader2, XCircle, ArrowRight, RotateCcw, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { db, collection, addDoc, doc, setDoc, query, where, getDocs } from '../firebase';
 import {
   clearPendingChargilyOrder,
+  fetchPaymentNotifications,
   getPendingChargilyOrder,
-  verifyChargilyCheckout,
+  markPaymentNotificationsRead,
+  verifyGatewayCheckout,
+  PaymentGatewayId,
   VerifyChargilyCheckoutResponse,
   PendingChargilyOrder,
 } from '../utils/chargily';
 
 type StatusView = 'verifying' | 'paid' | 'pending' | 'failed' | 'auth_required';
 
-export default function PaymentStatus() {
+function resolveGatewayLabel(gateway?: string | null): string {
+  if (gateway === 'satim') return 'SATIM';
+  if (gateway === 'slickpay') return 'SlickPay';
+  return 'Chargily Pay';
+}
+
+export default function PaymentStatus({ mode = 'auto' }: { mode?: 'auto' | 'success' | 'cancel' }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
+  const { toast } = useToast();
 
   const [view, setView] = useState<StatusView>('verifying');
-  const [message, setMessage] = useState('Verifying your Chargily Pay transaction securely...');
+  const [message, setMessage] = useState('Verifying your payment transaction securely...');
   const [errorDetail, setErrorDetail] = useState('');
   const [verifiedData, setVerifiedData] = useState<VerifyChargilyCheckoutResponse | null>(null);
   const [pendingOrder, setPendingOrder] = useState<PendingChargilyOrder | null>(null);
+  const [webhookConfirmed, setWebhookConfirmed] = useState(false);
 
   const finalizedRef = useRef(false);
 
   const searchParams = new URLSearchParams(location.search);
-  const urlStatus = (searchParams.get('status') || '').toLowerCase();
-  const urlCheckoutId = searchParams.get('checkout_id') || searchParams.get('checkoutId') || '';
+  const urlStatus = (searchParams.get('status') || (mode === 'cancel' ? 'failed' : '')).toLowerCase();
+  const urlProvider = (searchParams.get('provider') || '').toLowerCase();
+  const urlCheckoutId =
+    searchParams.get('checkout_id') ||
+    searchParams.get('checkoutId') ||
+    searchParams.get('orderId') ||
+    '';
 
   const getRetryRoute = (order: PendingChargilyOrder | null, meta?: Record<string, string>) => {
     const orderType = order?.orderType || meta?.orderType;
@@ -52,6 +69,10 @@ export default function PaymentStatus() {
     setPendingOrder(stored);
 
     const checkoutId = urlCheckoutId || stored?.checkoutId || '';
+    const gateway: PaymentGatewayId =
+      urlProvider === 'satim' || urlProvider === 'slickpay' || urlProvider === 'chargily'
+        ? urlProvider
+        : stored?.gateway || 'chargily';
 
     if (!user) {
       setView('auth_required');
@@ -72,13 +93,14 @@ export default function PaymentStatus() {
     const verifyAndActivate = async () => {
       try {
         setView('verifying');
-        const result = await verifyChargilyCheckout(checkoutId);
+        const result = await verifyGatewayCheckout(checkoutId, gateway);
         setVerifiedData(result);
+        setWebhookConfirmed(Boolean(result.webhookConfirmed));
 
         if (!result.paid) {
           if (result.status === 'pending' || result.status === 'processing') {
             setView('pending');
-            setMessage('Your payment is still being processed by Chargily Pay.');
+            setMessage(`Your payment is still being processed by ${resolveGatewayLabel(result.gateway || gateway)}.`);
           } else {
             setView('failed');
             setMessage(
@@ -274,8 +296,20 @@ export default function PaymentStatus() {
         clearPendingChargilyOrder();
         setView('paid');
         setMessage('Your payment has been confirmed and your access is now active!');
+
+        const notifications = await fetchPaymentNotifications(result.checkoutId);
+        const webhookMatch = notifications.find((n) => n.source === 'webhook' && n.status === 'paid');
+        if (webhookMatch) {
+          setWebhookConfirmed(true);
+        }
+        await markPaymentNotificationsRead(result.checkoutId);
+
+        toast.success(
+          `${resolveGatewayLabel(result.gateway || gateway)} confirmed your payment of ${verifiedAmount.toLocaleString()} ${result.currency.toUpperCase()}.`,
+          5500
+        );
       } catch (err: any) {
-        console.error('Chargily payment verification failed:', err);
+        console.error('Payment verification failed:', err);
         setView('failed');
         setMessage('We could not confirm your payment status right now.');
         setErrorDetail(err?.message || 'Please refresh this page or contact support with your checkout ID.');
@@ -283,7 +317,7 @@ export default function PaymentStatus() {
     };
 
     verifyAndActivate();
-  }, [authLoading, user, urlCheckoutId, urlStatus]);
+  }, [authLoading, user, urlCheckoutId, urlStatus, urlProvider, toast]);
 
   const handleRetryVerify = () => {
     finalizedRef.current = false;
@@ -329,8 +363,10 @@ export default function PaymentStatus() {
             {verifiedData && (
               <div className="bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-xl p-4 text-start text-xs space-y-2.5 font-mono">
                 <div className="flex justify-between gap-4">
-                  <span className="text-[var(--text-muted)]">Provider</span>
-                  <span className="text-[var(--text-primary)] font-bold">Chargily Pay</span>
+                  <span className="text-[var(--text-muted)]">Gateway</span>
+                  <span className="text-[var(--text-primary)] font-bold">
+                    {resolveGatewayLabel(verifiedData.gateway)}
+                  </span>
                 </div>
                 {verifiedData.paymentMethod && (
                   <div className="flex justify-between gap-4">
@@ -344,6 +380,13 @@ export default function PaymentStatus() {
                   <span className="text-[var(--text-muted)]">Amount Paid</span>
                   <span className="text-[var(--text-primary)] font-bold tabular-nums">
                     {verifiedData.amount.toLocaleString()} {verifiedData.currency.toUpperCase()}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <span className="text-[var(--text-muted)]">Notification</span>
+                  <span className={`font-bold flex items-center gap-1 ${webhookConfirmed ? 'text-emerald-500' : 'text-[var(--text-secondary)]'}`}>
+                    <BellRing className="w-3 h-3" />
+                    <span>{webhookConfirmed ? 'Webhook Confirmed' : 'API Verified'}</span>
                   </span>
                 </div>
                 <div className="flex justify-between gap-4">

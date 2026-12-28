@@ -39,6 +39,7 @@ import ChargilyPayPanel from '../components/ChargilyPayPanel';
 import {
   CHARGILY_METHOD_ID,
   ChargilyCardMethod,
+  PaymentGatewayId,
   ensureChargilyMethod,
   startChargilyCheckout,
 } from '../utils/chargily';
@@ -85,6 +86,7 @@ export default function Store() {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [checkoutStep, setCheckoutStep] = useState<'landing' | 'info' | 'payment'>('landing');
   const [selectedMethod, setSelectedMethod] = useState<string>('');
+  const [selectedGateway, setSelectedGateway] = useState<PaymentGatewayId>('chargily');
   const [chargilyCardMethod, setChargilyCardMethod] = useState<ChargilyCardMethod>('edahabia');
   const [chargilyError, setChargilyError] = useState<string>('');
   const [processing, setProcessing] = useState(false);
@@ -456,6 +458,7 @@ export default function Store() {
     try {
       if (isChargilySelected) {
         const checkout = await startChargilyCheckout({
+          gateway: selectedGateway,
           orderType: 'store',
           itemId: checkoutProduct.id,
           itemTitle: checkoutProduct.name,
@@ -1065,6 +1068,8 @@ export default function Store() {
 
                     {isChargilySelected ? (
                       <ChargilyPayPanel
+                        selectedGateway={selectedGateway}
+                        onSelectGateway={setSelectedGateway}
                         selectedCard={chargilyCardMethod}
                         onSelectCard={setChargilyCardMethod}
                         amountDzd={checkoutProduct.durations[checkoutDuration]}

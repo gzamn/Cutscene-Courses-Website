@@ -13,6 +13,7 @@ import ChargilyPayPanel from '../components/ChargilyPayPanel';
 import {
   CHARGILY_METHOD_ID,
   ChargilyCardMethod,
+  PaymentGatewayId,
   ensureChargilyMethod,
   startChargilyCheckout,
 } from '../utils/chargily';
@@ -40,6 +41,7 @@ export default function CompleteOrder() {
     return `${converted.toLocaleString()} ${currentRegion?.symbol || '$'}`;
   };
 
+  const [selectedGateway, setSelectedGateway] = useState<PaymentGatewayId>('chargily');
   const [chargilyCardMethod, setChargilyCardMethod] = useState<ChargilyCardMethod>('edahabia');
   const [chargilyError, setChargilyError] = useState<string>('');
   const availablePaymentMethods = ensureChargilyMethod(currentRegion?.paymentMethods, currentRegion?.id);
@@ -321,6 +323,7 @@ export default function CompleteOrder() {
         });
 
         const checkout = await startChargilyCheckout({
+          gateway: selectedGateway,
           orderType: 'offer',
           itemId: offer.id,
           itemTitle: offer.titleEn || offer.title,
@@ -609,6 +612,8 @@ export default function CompleteOrder() {
 
                         {isChargilySelected ? (
                           <ChargilyPayPanel
+                            selectedGateway={selectedGateway}
+                            onSelectGateway={setSelectedGateway}
                             selectedCard={chargilyCardMethod}
                             onSelectCard={setChargilyCardMethod}
                             amountDzd={Number(offer?.regionalPrices?.DZ ?? offer?.price ?? 0)}
