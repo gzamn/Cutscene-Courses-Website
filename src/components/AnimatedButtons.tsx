@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
+import { Loader2 } from 'lucide-react';
 
 // -------------------------------------------------------------
-// EFFECT 1: SPARKLE / GLARE BUTTON
+// SECONDARY / OUTLINE BUTTON (preserves SparkleButton export)
 // -------------------------------------------------------------
 interface SparkleButtonProps {
   children: React.ReactNode;
@@ -21,23 +22,13 @@ export const SparkleButton: React.FC<SparkleButtonProps> = ({
   disabled = false,
   to,
 }) => {
-  const content = (
-    <>
-      <span className="sparkle-text-base">{children}</span>
-      <span className="sparkle-text-glare" aria-hidden="true">{children}</span>
-      {/* 5 Sparkle SVG icons as per CSS spec */}
-      {[...Array(5)].map((_, i) => (
-        <svg key={i} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4L12 0Z" />
-        </svg>
-      ))}
-    </>
-  );
+  const baseClasses =
+    'btn-outline-ui inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap disabled:opacity-50';
 
   if (to) {
     return (
-      <Link to={to} className={`btn-sparkle ${className}`}>
-        {content}
+      <Link to={to} className={`${baseClasses} ${className}`}>
+        {children}
       </Link>
     );
   }
@@ -47,15 +38,15 @@ export const SparkleButton: React.FC<SparkleButtonProps> = ({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`btn-sparkle ${className}`}
+      className={`${baseClasses} ${className}`}
     >
-      {content}
+      {children}
     </button>
   );
 };
 
 // -------------------------------------------------------------
-// EFFECT 2: FINGERPRINT LOGIN BUTTON
+// ACTION BUTTON (preserves FingerprintButton export without 4s delay)
 // -------------------------------------------------------------
 interface FingerprintButtonProps {
   label: string;
@@ -70,61 +61,23 @@ export const FingerprintButton: React.FC<FingerprintButtonProps> = ({
   className = '',
   isSubmitting = false,
 }) => {
-  const [isActive, setIsActive] = useState(false);
-
-  const handleClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    if (isActive || isSubmitting) return;
-
-    setIsActive(true);
-    // Simulate fingerprint scanning delay, matching CSS animation length (4s / 4000ms total)
-    // On 75% scale/rotation (approx 3000ms), we hit successful validation
-    setTimeout(() => {
-      onSuccess();
-      setIsActive(false);
-    }, 3200);
-  };
-
   return (
-    <div className={`btn-fingerprint-body ${className}`}>
-      <div 
-        onClick={handleClick}
-        className={`btn-fingerprint-container ${isActive ? 'active' : ''}`}
-      >
-        <span className="fingertext">{isSubmitting ? 'Authenticating...' : label}</span>
-        
-        {/* SVG Fingerprint with paths matching the base and active scan states */}
-        <svg className="fingerprint fingerprint-base" viewBox="0 0 44 44" fill="none" strokeWidth="2.5">
-          <path className="odd" d="M22 6C16.5 6 12 10.5 12 16V28" strokeLinecap="round" />
-          <path className="even" d="M16 11C13.5 13.5 12 17 12 21" strokeLinecap="round" />
-          <path className="odd" d="M4 22C4 12 12 4 22 4s18 8 18 18" strokeLinecap="round" />
-          <path className="even" d="M8 22c0-7.7 6.3-14 14-14s14 6.3 14 14" strokeLinecap="round" />
-          <path className="odd" d="M22 10c-6.6 0-12 5.4-12 12v11" strokeLinecap="round" />
-          <path className="even" d="M18 14c-4.4 0-8 3.6-8 8v16" strokeLinecap="round" />
-        </svg>
-
-        <svg className="fingerprint fingerprint-active" viewBox="0 0 44 44" fill="none" strokeWidth="2.5">
-          <path className="odd" d="M22 6C16.5 6 12 10.5 12 16V28" strokeLinecap="round" />
-          <path className="even" d="M16 11C13.5 13.5 12 17 12 21" strokeLinecap="round" />
-          <path className="odd" d="M4 22C4 12 12 4 22 4s18 8 18 18" strokeLinecap="round" />
-          <path className="even" d="M8 22c0-7.7 6.3-14 14-14s14 6.3 14 14" strokeLinecap="round" />
-          <path className="odd" d="M22 10c-6.6 0-12 5.4-12 12v11" strokeLinecap="round" />
-          <path className="even" d="M18 14c-4.4 0-8 3.6-8 8v16" strokeLinecap="round" />
-        </svg>
-
-        <div className="ok">
-          <svg className="w-5 h-5 animate-pulse" fill="none" stroke="currentColor" strokeWidth="3" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-          </svg>
-          <span>SUCCESS</span>
-        </div>
-      </div>
-    </div>
+    <button
+      type="button"
+      disabled={isSubmitting}
+      onClick={() => {
+        if (!isSubmitting) onSuccess();
+      }}
+      className={`btn-accent-ui w-full h-12 rounded-xl text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-60 ${className}`}
+    >
+      {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
+      <span>{isSubmitting ? 'Authenticating...' : label}</span>
+    </button>
   );
 };
 
 // -------------------------------------------------------------
-// EFFECT 3: RAINBOW GLOW BUTTONS & ANCHORS
+// PRIMARY BUTTON (preserves RainbowButton export)
 // -------------------------------------------------------------
 interface RainbowButtonProps {
   children: React.ReactNode;
@@ -143,29 +96,31 @@ export const RainbowButton: React.FC<RainbowButtonProps> = ({
   type = 'button',
   disabled = false,
 }) => {
-  const content = (
-    <div className="btn-rainbow-content">
-      <span>{children}</span>
-    </div>
-  );
+  const baseClasses =
+    'btn-accent-ui inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap disabled:opacity-50';
 
   if (to) {
     return (
-      <Link to={to} className={`btn-rainbow ${className}`} onClick={onClick}>
-        {content}
+      <Link to={to} className={`${baseClasses} ${className}`} onClick={onClick}>
+        {children}
       </Link>
     );
   }
 
   return (
-    <button type={type} disabled={disabled} className={`btn-rainbow ${className}`} onClick={onClick}>
-      {content}
+    <button
+      type={type}
+      disabled={disabled}
+      className={`${baseClasses} ${className}`}
+      onClick={onClick}
+    >
+      {children}
     </button>
   );
 };
 
 // -------------------------------------------------------------
-// EFFECT 4: GLOWING BORDER CONTAINER (FOR COURSES/PACKS LISTS)
+// STUDIO SURFACE CARD (preserves GlowingCard export)
 // -------------------------------------------------------------
 interface GlowingCardProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
@@ -177,25 +132,9 @@ export const GlowingCard: React.FC<GlowingCardProps> = ({
   className = '',
   ...props
 }) => {
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    e.currentTarget.style.setProperty('--x', `${x}px`);
-    e.currentTarget.style.setProperty('--y', `${y}px`);
-  };
-
   return (
-    <div
-      className={`glowing-card ${className}`}
-      onMouseMove={handleMouseMove}
-      {...props}
-    >
-      <div className="glowing-card-border" />
-      <div className="glowing-card-glow" />
-      <div className="relative z-10 w-full h-full">
-        {children}
-      </div>
+    <div className={`card-studio overflow-hidden ${className}`} {...props}>
+      {children}
     </div>
   );
 };

@@ -242,8 +242,7 @@ export default function CourseProgressTracker({
   // Empty state if student has no enrollments
   if (courseTrackers.length === 0) {
     return (
-      <section className="bg-zinc-950/70 border border-purple-900/20 rounded-3xl p-8 sm:p-12 text-center space-y-5 shadow-xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-purple-600/5 rounded-full blur-3xl pointer-events-none" />
+      <section className="surface-card p-8 sm:p-12 text-center space-y-5 relative overflow-hidden">
         <div className="w-16 h-16 bg-purple-500/10 border border-purple-500/20 rounded-2xl flex items-center justify-center mx-auto text-purple-400">
           <BookOpen className="w-8 h-8" />
         </div>
@@ -275,8 +274,7 @@ export default function CourseProgressTracker({
   return (
     <section className="space-y-6">
       {/* Executive Progress Header & Aggregate Stats Banner */}
-      <div className="bg-zinc-950/80 border border-purple-900/25 rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden backdrop-blur-md">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-purple-500/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="surface-card p-6 sm:p-8 relative overflow-hidden">
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-purple-900/15">
           <div className="space-y-1.5">
@@ -359,7 +357,7 @@ export default function CourseProgressTracker({
             {/* Streak if available */}
             {streak > 0 && (
               <div className="bg-orange-950/20 border border-orange-500/25 px-4 py-3 rounded-2xl flex items-center gap-2.5">
-                <Flame className="w-5 h-5 text-orange-400 animate-pulse" />
+                <Flame className="w-5 h-5 text-orange-400" />
                 <div>
                   <div className="text-[10px] text-orange-400/80 font-bold uppercase tracking-wider">Streak</div>
                   <div className="text-sm font-black text-orange-300">{streak} {streak === 1 ? 'Day' : 'Days'}</div>
@@ -502,7 +500,7 @@ export default function CourseProgressTracker({
                           </span>
                         ) : statusKey === 'in_progress' ? (
                           <span className="px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-purple-500/15 border border-purple-500/30 text-purple-300 flex items-center gap-1">
-                            <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-ping" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-purple-400" />
                             {language === 'ar' ? 'قيد التقدم' : 'In Progress'}
                           </span>
                         ) : (

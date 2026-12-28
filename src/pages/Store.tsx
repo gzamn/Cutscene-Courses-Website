@@ -35,6 +35,13 @@ import {
 import { SparkleButton, RainbowButton } from '../components/AnimatedButtons';
 import AuthFlow from '../components/AuthFlow';
 import faqsData from '../config/store-faq.json';
+import ChargilyPayPanel from '../components/ChargilyPayPanel';
+import {
+  CHARGILY_METHOD_ID,
+  ChargilyCardMethod,
+  ensureChargilyMethod,
+  startChargilyCheckout,
+} from '../utils/chargily';
 
 interface StoreProduct {
   id: string;
@@ -78,6 +85,8 @@ export default function Store() {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [checkoutStep, setCheckoutStep] = useState<'landing' | 'info' | 'payment'>('landing');
   const [selectedMethod, setSelectedMethod] = useState<string>('');
+  const [chargilyCardMethod, setChargilyCardMethod] = useState<ChargilyCardMethod>('edahabia');
+  const [chargilyError, setChargilyError] = useState<string>('');
   const [processing, setProcessing] = useState(false);
   
   // Agreement and receipt states
@@ -267,11 +276,15 @@ export default function Store() {
     }
   }, [user, userProfile]);
 
+  const availablePaymentMethods = ensureChargilyMethod(currentRegion?.paymentMethods, currentRegion?.id);
+  const isChargilySelected = selectedMethod === CHARGILY_METHOD_ID;
+
   // Set default payment method when region changes
   useEffect(() => {
-    const activeMethods = currentRegion?.paymentMethods?.filter((m: any) => m.active) || [];
-    if (activeMethods.length > 0) {
-      setSelectedMethod(activeMethods[0].id);
+    if (availablePaymentMethods.length > 0) {
+      setSelectedMethod((prev) =>
+        prev && availablePaymentMethods.some((m: any) => m.id === prev) ? prev : availablePaymentMethods[0].id
+      );
     } else {
       setSelectedMethod('');
     }
@@ -420,7 +433,7 @@ export default function Store() {
   // Submit purchase
   const handleSubmitPurchase = async () => {
     const errors: { [key: string]: string } = {};
-    if (!receiptBase64) {
+    if (!isChargilySelected && !receiptBase64) {
       errors.receipt = language === 'ar' ? 'يرجى تحميل وصل التحويل المالي لتأكيد الدفع' : 'Please upload transaction receipt image to proceed';
     }
     if (!termsAgreed) {
@@ -437,8 +450,28 @@ export default function Store() {
 
     if (!checkoutProduct) return;
 
+    setValidationErrors({});
+    setChargilyError('');
     setProcessing(true);
     try {
+      if (isChargilySelected) {
+        const checkout = await startChargilyCheckout({
+          orderType: 'store',
+          itemId: checkoutProduct.id,
+          itemTitle: checkoutProduct.name,
+          duration: checkoutDuration,
+          paymentMethod: chargilyCardMethod,
+          locale: language === 'fr' || language === 'ar' ? language : 'en',
+          customer: {
+            fullName: fullName.trim(),
+            email: (user?.email || '').trim(),
+            phone: phone.trim(),
+          },
+        });
+        window.location.assign(checkout.checkoutUrl);
+        return;
+      }
+
       const originalPrice = checkoutProduct.durations[checkoutDuration];
       const finalPrice = getPriceValue(originalPrice);
 
@@ -464,31 +497,26 @@ export default function Store() {
       setCheckoutProduct(null);
     } catch (err: any) {
       console.error('Failed to submit subscription order:', err);
-      handleFirestoreError(err, OperationType.CREATE, 'store_purchases');
+      if (isChargilySelected) {
+        setChargilyError(err?.message || 'Could not launch Chargily Pay. Please try again.');
+      } else {
+        handleFirestoreError(err, OperationType.CREATE, 'store_purchases');
+      }
     } finally {
       setProcessing(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-transparent text-white pt-28 pb-20 relative">
+    <div className="min-h-screen bg-transparent text-[var(--text-primary)] pt-28 sm:pt-32 pb-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header Section */}
-        <div className="text-center mb-16 max-w-2xl mx-auto">
-          <motion.div 
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-purple-950/40 border border-purple-500/20 text-purple-400 text-xs font-bold uppercase tracking-widest mb-4"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>{language === 'ar' ? 'الاشتراكات المميزة' : 'PREMIUM SUBSCRIPTIONS'}</span>
-          </motion.div>
-          
+        <div className="max-w-2xl mb-12">
           <motion.h1 
-            initial={{ opacity: 0, y: -10 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-4xl sm:text-5xl font-black text-white tracking-tighter mb-4"
+            className="text-4xl sm:text-5xl font-extrabold text-[var(--text-primary)] tracking-tight mb-3"
           >
             {getL('title')}
           </motion.h1>
@@ -496,7 +524,7 @@ export default function Store() {
           <motion.p 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="text-gray-400 text-sm sm:text-base leading-relaxed"
+            className="text-[var(--text-secondary)] text-base sm:text-lg leading-relaxed"
           >
             {getL('subtitle')}
           </motion.p>
@@ -584,8 +612,7 @@ export default function Store() {
                       {/* Month / Duration Badge */}
                       {activeDuration && (
                         <div className="mb-2 flex justify-center">
-                          <span className="text-sm sm:text-base font-black uppercase font-mono tracking-wider text-purple-300 bg-purple-950/60 border border-purple-700/40 px-3.5 py-1 rounded-full shadow-inner inline-flex items-center gap-1.5">
-                            <span className="w-2 h-2 rounded-full bg-purple-400 animate-pulse" />
+                          <span className="text-xs font-bold uppercase font-mono tracking-wider text-[var(--accent-text)] bg-[var(--accent-soft)] border border-[var(--accent-border)] px-3 py-1 rounded-md inline-flex items-center justify-center">
                             {activeDuration}
                           </span>
                         </div>
@@ -593,7 +620,7 @@ export default function Store() {
 
                       {/* Price Display */}
                       {activePrice !== undefined && (
-                        <div className="text-3xl sm:text-4xl font-black text-white font-mono tracking-tight my-2 drop-shadow-[0_2px_12px_rgba(168,85,247,0.35)]">
+                        <div className="text-3xl sm:text-4xl font-extrabold text-[var(--text-primary)] font-mono tabular-nums tracking-tight my-2">
                           {formatPrice(activePrice)}
                         </div>
                       )}
@@ -722,7 +749,7 @@ export default function Store() {
                 <X className="w-5 h-5" />
               </button>
               <div className="text-center mb-6">
-                <Lock className="w-10 h-10 text-purple-500 mx-auto mb-3 animate-pulse" />
+                <Lock className="w-10 h-10 text-[var(--accent-text)] mx-auto mb-3" />
                 <h3 className="text-xl font-bold">{language === 'ar' ? 'تسجيل الدخول مطلوب' : 'Login Required'}</h3>
                 <p className="text-xs text-gray-400 mt-1">{getL('loginRequired')}</p>
               </div>
@@ -902,7 +929,7 @@ export default function Store() {
                           <span className="text-[9px] uppercase tracking-widest text-gray-500 font-bold block">
                             {getL('priceLabel')}
                           </span>
-                          <div className="text-2xl font-black text-purple-400 tracking-tight leading-none mt-1">
+                          <div className="text-2xl font-extrabold text-[var(--text-primary)] tracking-tight tabular-nums leading-none mt-1">
                             {formatPrice(checkoutProduct.durations[checkoutDuration])}
                           </div>
                         </div>
@@ -1006,12 +1033,16 @@ export default function Store() {
                         Select Transfer Gateway
                       </label>
                       <div className="grid grid-cols-2 gap-2">
-                        {currentRegion?.paymentMethods?.filter((m: any) => m.active).map((method: any) => {
+                        {availablePaymentMethods.map((method: any) => {
                           const isSelected = selectedMethod === method.id;
                           return (
                             <button
                               key={method.id}
-                              onClick={() => setSelectedMethod(method.id)}
+                              type="button"
+                              onClick={() => {
+                                setSelectedMethod(method.id);
+                                setChargilyError('');
+                              }}
                               className={`p-3 rounded-xl border text-left flex items-center gap-2 transition-all cursor-pointer ${
                                 isSelected
                                   ? 'bg-purple-950/30 border-purple-500 text-white'
@@ -1032,62 +1063,73 @@ export default function Store() {
                       </div>
                     </div>
 
-                    {/* Payment Details Box */}
-                    <div className="p-4 bg-zinc-950/60 rounded-2xl border border-purple-950/20 max-h-[160px] overflow-y-auto">
-                      <h4 className="text-[10px] font-bold uppercase tracking-wider text-purple-400 mb-1 flex items-center gap-1.5">
-                        <Building2 className="w-3.5 h-3.5" />
-                        {currentRegion?.paymentMethods?.find((m: any) => m.id === selectedMethod)?.name || 'Payment Details'} Instructions
-                      </h4>
-                      <p className="text-[11px] text-gray-400 whitespace-pre-line leading-normal">
-                        {currentRegion?.paymentMethods?.find((m: any) => m.id === selectedMethod)?.instructions || 'No details provided.'}
-                      </p>
-                    </div>
+                    {isChargilySelected ? (
+                      <ChargilyPayPanel
+                        selectedCard={chargilyCardMethod}
+                        onSelectCard={setChargilyCardMethod}
+                        amountDzd={checkoutProduct.durations[checkoutDuration]}
+                        error={chargilyError}
+                      />
+                    ) : (
+                      <>
+                        {/* Payment Details Box */}
+                        <div className="p-4 bg-zinc-950/60 rounded-2xl border border-purple-950/20 max-h-[160px] overflow-y-auto">
+                          <h4 className="text-[10px] font-bold uppercase tracking-wider text-purple-400 mb-1 flex items-center gap-1.5">
+                            <Building2 className="w-3.5 h-3.5" />
+                            {availablePaymentMethods.find((m: any) => m.id === selectedMethod)?.name || 'Payment Details'} Instructions
+                          </h4>
+                          <p className="text-[11px] text-gray-400 whitespace-pre-line leading-normal">
+                            {availablePaymentMethods.find((m: any) => m.id === selectedMethod)?.instructions || 'No details provided.'}
+                          </p>
+                        </div>
 
-                    {/* Drag and Drop File Input */}
-                    <div>
-                      <label className="block text-[10px] uppercase tracking-widest text-gray-400 font-bold mb-1.5">
-                        {getL('uploadReceipt')}
-                      </label>
-                      <div
-                        onDragOver={handleDragOver}
-                        onDragLeave={handleDragLeave}
-                        onDrop={handleDrop}
-                        onClick={() => document.getElementById('receipt-input')?.click()}
-                        className={`border-2 border-dashed rounded-2xl p-4 text-center transition-all cursor-pointer flex flex-col items-center justify-center ${
-                          dragOver 
-                            ? 'border-purple-400 bg-purple-950/20' 
-                            : receiptFile 
-                              ? 'border-purple-500/50 bg-purple-950/5' 
-                              : 'border-purple-950/25 hover:border-purple-900/40 bg-black/40'
-                        }`}
-                      >
-                        <input 
-                          type="file" 
-                          id="receipt-input"
-                          className="hidden"
-                          accept="image/*"
-                          onChange={(e) => {
-                            if (e.target.files && e.target.files[0]) {
-                              handleReceiptFileChange(e.target.files[0]);
-                            }
-                          }}
-                        />
-                        {receiptFile ? (
-                          <div className="space-y-1">
-                            <CheckCircle2 className="w-6 h-6 text-purple-400 mx-auto" />
-                            <p className="text-[11px] font-bold text-white">{getL('selectedFile')}</p>
-                            <p className="text-[9px] text-gray-550 truncate max-w-[200px] mx-auto">{receiptFile.name}</p>
+                        {/* Drag and Drop File Input */}
+                        <div>
+                          <label className="block text-[10px] uppercase tracking-widest text-gray-400 font-bold mb-1.5">
+                            {getL('uploadReceipt')}
+                          </label>
+                          <div
+                            onDragOver={handleDragOver}
+                            onDragLeave={handleDragLeave}
+                            onDrop={handleDrop}
+                            onClick={() => document.getElementById('receipt-input')?.click()}
+                            className={`border-2 border-dashed rounded-2xl p-4 text-center transition-all cursor-pointer flex flex-col items-center justify-center ${
+                              dragOver 
+                                ? 'border-purple-400 bg-purple-950/20' 
+                                : receiptFile 
+                                  ? 'border-purple-500/50 bg-purple-950/5' 
+                                  : 'border-purple-950/25 hover:border-purple-900/40 bg-black/40'
+                            }`}
+                          >
+                            <input 
+                              type="file" 
+                              id="receipt-input"
+                              className="hidden"
+                              accept="image/*"
+                              onChange={(e) => {
+                                if (e.target.files && e.target.files[0]) {
+                                  handleReceiptFileChange(e.target.files[0]);
+                                }
+                              }}
+                            />
+                            {receiptFile ? (
+                              <div className="space-y-1">
+                                <CheckCircle2 className="w-6 h-6 text-purple-400 mx-auto" />
+                                <p className="text-[11px] font-bold text-white">{getL('selectedFile')}</p>
+                                <p className="text-[9px] text-gray-550 truncate max-w-[200px] mx-auto">{receiptFile.name}</p>
+                              </div>
+                            ) : (
+                              <div className="space-y-1">
+                                <Upload className="w-6 h-6 text-gray-500 mx-auto" />
+                                <p className="text-[11px] font-bold text-gray-400">{getL('uploadReceipt')}</p>
+                                <p className="text-[9px] text-gray-550 max-w-xs">{getL('uploadInstructions')}</p>
+                              </div>
+                            )}
                           </div>
-                        ) : (
-                          <div className="space-y-1">
-                            <Upload className="w-6 h-6 text-gray-500 mx-auto" />
-                            <p className="text-[11px] font-bold text-gray-400">{getL('uploadReceipt')}</p>
-                            <p className="text-[9px] text-gray-550 max-w-xs">{getL('uploadInstructions')}</p>
-                          </div>
-                        )}
-                      </div>
-                      {validationErrors.receipt && <p className="text-red-500 text-xs mt-1">{validationErrors.receipt}</p>}
-                    </div>
+                          {validationErrors.receipt && <p className="text-red-500 text-xs mt-1">{validationErrors.receipt}</p>}
+                        </div>
+                      </>
+                    )}
                   </div>
 
                   {/* Right Column: Order Summary, Consent and Confirm */}
@@ -1158,7 +1200,12 @@ export default function Store() {
                         {processing ? (
                           <>
                             <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                            <span>{getL('submitting')}</span>
+                            <span>{isChargilySelected ? 'Redirecting...' : getL('submitting')}</span>
+                          </>
+                        ) : isChargilySelected ? (
+                          <>
+                            <CreditCard className="w-3.5 h-3.5" />
+                            <span>Pay with Chargily Pay</span>
                           </>
                         ) : (
                           <>
@@ -1188,7 +1235,7 @@ export default function Store() {
               className="bg-zinc-950 border border-purple-500/30 rounded-2xl p-8 max-w-lg w-full text-center relative shadow-2xl shadow-purple-950/40"
             >
               <div className="w-16 h-16 bg-purple-950/50 border border-purple-500/30 rounded-full flex items-center justify-center mx-auto mb-6">
-                <CheckCircle2 className="w-10 h-10 text-purple-400 animate-pulse" />
+                <CheckCircle2 className="w-10 h-10 text-emerald-500" />
               </div>
               
               <h3 className="text-2xl font-black text-white tracking-tight mb-3">

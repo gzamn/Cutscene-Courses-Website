@@ -4,6 +4,8 @@ import fs from "fs";
 import axios from "axios";
 import crypto from "crypto";
 import "dotenv/config";
+import { initializeApp, getApps, getApp } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
 
 let cachedSeoConfig: any = null;
 let lastSeoCacheTime = 0;
@@ -174,11 +176,471 @@ function renderHtmlWithMeta(htmlTemplate: string, meta: { title: string; descrip
   return cleaned.replace('</head>', `${ogTags}\n  </head>`);
 }
 
+// --- Chargily Pay V2 Helpers ---
+interface ChargilyWebhookRecord {
+  checkoutId: string;
+  eventType: string;
+  status: string;
+  receivedAt: string;
+}
+
+const CHARGILY_WEBHOOK_CACHE_MAX = 500;
+const chargilyWebhookEvents = new Map<string, ChargilyWebhookRecord>();
+
+function recordChargilyWebhookEvent(record: ChargilyWebhookRecord) {
+  if (chargilyWebhookEvents.has(record.checkoutId)) {
+    chargilyWebhookEvents.delete(record.checkoutId);
+  }
+  chargilyWebhookEvents.set(record.checkoutId, record);
+  if (chargilyWebhookEvents.size > CHARGILY_WEBHOOK_CACHE_MAX) {
+    const oldestKey = chargilyWebhookEvents.keys().next().value;
+    if (oldestKey) chargilyWebhookEvents.delete(oldestKey);
+  }
+}
+
+function getFirebaseAppletConfig(): { projectId: string; firestoreDatabaseId: string } | null {
+  try {
+    const configPath = path.join(process.cwd(), "firebase-applet-config.json");
+    if (!fs.existsSync(configPath)) return null;
+    const parsed = JSON.parse(fs.readFileSync(configPath, "utf-8"));
+    if (!parsed?.projectId) return null;
+    return {
+      projectId: String(parsed.projectId),
+      firestoreDatabaseId: String(parsed.firestoreDatabaseId || "(default)"),
+    };
+  } catch {
+    return null;
+  }
+}
+
+function getFirebaseAdminAuth() {
+  const cfg = getFirebaseAppletConfig();
+  if (!cfg) {
+    throw new Error("Firebase configuration file is missing on the server.");
+  }
+  const adminApp = getApps().length > 0 ? getApp() : initializeApp({ projectId: cfg.projectId });
+  return getAuth(adminApp);
+}
+
+async function verifyFirebaseBearer(req: express.Request): Promise<{ uid: string; email?: string } | null> {
+  const authHeader = req.headers.authorization || "";
+  if (!authHeader.startsWith("Bearer ")) return null;
+  const idToken = authHeader.slice("Bearer ".length).trim();
+  if (!idToken) return null;
+  try {
+    const decoded = await getFirebaseAdminAuth().verifyIdToken(idToken);
+    return { uid: decoded.uid, email: decoded.email };
+  } catch {
+    return null;
+  }
+}
+
+function getChargilyConfig() {
+  const secretKey = (process.env.CHARGILY_SECRET_KEY || "").trim();
+  const isTest = secretKey.startsWith("test_sk_");
+  const apiBase = isTest
+    ? "https://pay.chargily.net/test/api/v2"
+    : "https://pay.chargily.net/api/v2";
+  return { secretKey, isTest, apiBase };
+}
+
+function parseFirestoreValue(value: any): any {
+  if (!value || typeof value !== "object") return undefined;
+  if ("stringValue" in value) return value.stringValue;
+  if ("integerValue" in value) return Number(value.integerValue);
+  if ("doubleValue" in value) return Number(value.doubleValue);
+  if ("booleanValue" in value) return Boolean(value.booleanValue);
+  if ("nullValue" in value) return null;
+  if ("arrayValue" in value) {
+    const vals = value.arrayValue?.values || [];
+    return vals.map(parseFirestoreValue);
+  }
+  if ("mapValue" in value) {
+    const out: Record<string, any> = {};
+    const fields = value.mapValue?.fields || {};
+    for (const [k, v] of Object.entries(fields)) {
+      out[k] = parseFirestoreValue(v);
+    }
+    return out;
+  }
+  return undefined;
+}
+
+async function fetchFirestoreDocument(collectionName: string, docId: string): Promise<Record<string, any> | null> {
+  const cfg = getFirebaseAppletConfig();
+  if (!cfg) return null;
+  const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(cfg.projectId)}/databases/${encodeURIComponent(cfg.firestoreDatabaseId)}/documents/${encodeURIComponent(collectionName)}/${encodeURIComponent(docId)}`;
+  try {
+    const res = await axios.get(url, { timeout: 5000 });
+    const fields = res.data?.fields;
+    if (!fields || typeof fields !== "object") return null;
+    const out: Record<string, any> = { id: docId };
+    for (const [k, v] of Object.entries(fields)) {
+      out[k] = parseFirestoreValue(v);
+    }
+    return out;
+  } catch (err: any) {
+    if (err?.response?.status === 404) return null;
+    throw err;
+  }
+}
+
+async function resolveAuthoritativeOrder(
+  orderType: "course" | "offer" | "plan" | "store",
+  itemId: string,
+  duration?: string
+): Promise<{ amount: number; title: string; courseIds?: string[] } | null> {
+  if (orderType === "course") {
+    const docData = await fetchFirestoreDocument("courses", itemId);
+    if (!docData) return null;
+    const rawPrice = Number(docData.regionalPrices?.DZ ?? docData.price);
+    if (!Number.isFinite(rawPrice)) return null;
+    return {
+      amount: Math.round(rawPrice),
+      title: String(docData.title || `Course ${itemId}`),
+    };
+  }
+
+  if (orderType === "offer") {
+    const docData = await fetchFirestoreDocument("special_offers", itemId);
+    if (!docData) return null;
+    const rawPrice = Number(docData.regionalPrices?.DZ ?? docData.price);
+    if (!Number.isFinite(rawPrice)) return null;
+    return {
+      amount: Math.round(rawPrice),
+      title: String(docData.titleEn || docData.title || `Bundle Offer ${itemId}`),
+      courseIds: Array.isArray(docData.courseIds) ? docData.courseIds.map(String) : undefined,
+    };
+  }
+
+  if (orderType === "plan") {
+    const docData = await fetchFirestoreDocument("plans", itemId);
+    if (!docData) return null;
+    let rawPrice = Number(docData.regionalPrices?.DZ ?? docData.rawPrice);
+    if (!Number.isFinite(rawPrice) || rawPrice <= 0) {
+      const digits = String(docData.price || "").replace(/[^\d.]/g, "");
+      rawPrice = digits ? Number(digits) : NaN;
+    }
+    if (!Number.isFinite(rawPrice)) return null;
+    return {
+      amount: Math.round(rawPrice),
+      title: String(docData.name || `Plan ${itemId}`),
+    };
+  }
+
+  if (orderType === "store") {
+    const docData = await fetchFirestoreDocument("store_products", itemId);
+    if (!docData || !docData.durations || typeof docData.durations !== "object") return null;
+    if (!duration || !Object.prototype.hasOwnProperty.call(docData.durations, duration)) return null;
+    const rawPrice = Number(docData.durations[duration]);
+    if (!Number.isFinite(rawPrice)) return null;
+    return {
+      amount: Math.round(rawPrice),
+      title: `${String(docData.name || "Store Subscription")} (${duration})`,
+    };
+  }
+
+  return null;
+}
+
+function getTrustedBaseUrl(req: express.Request): string | null {
+  const rawProto = req.headers["x-forwarded-proto"]
+    ? String(req.headers["x-forwarded-proto"]).split(",")[0].trim().toLowerCase()
+    : req.protocol.toLowerCase();
+  const proto = rawProto === "https" || rawProto === "http" ? rawProto : "https";
+
+  const rawHost = req.headers["x-forwarded-host"]
+    ? String(req.headers["x-forwarded-host"]).split(",")[0].trim()
+    : String(req.get("host") || "").trim();
+
+  if (!rawHost || !/^[a-zA-Z0-9.-]+(:\d{1,5})?$/.test(rawHost)) {
+    return null;
+  }
+  return `${proto}://${rawHost}`;
+}
+
+function isPublicHttpsUrl(urlStr: string): boolean {
+  try {
+    const parsed = new URL(urlStr);
+    if (parsed.protocol !== "https:") return false;
+    const host = parsed.hostname.toLowerCase();
+    if (
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      host === "::1" ||
+      host.startsWith("10.") ||
+      host.startsWith("192.168.") ||
+      /^172\.(1[6-9]|2\d|3[0-1])\./.test(host)
+    ) {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function isValidChargilyCheckoutUrl(urlStr: string): boolean {
+  try {
+    const parsed = new URL(urlStr);
+    if (parsed.protocol !== "https:") return false;
+    return parsed.hostname === "pay.chargily.net" || parsed.hostname.endsWith(".chargily.net");
+  } catch {
+    return false;
+  }
+}
+
 async function startServer() {
   const app = express();
   const PORT = 3000;
 
+  // Chargily Pay V2 Webhook MUST read the raw JSON payload before express.json() parses it
+  app.post("/api/chargily/webhook", express.raw({ type: "application/json", limit: "1mb" }), (req, res) => {
+    try {
+      const { secretKey } = getChargilyConfig();
+      if (!secretKey) {
+        return res.status(503).json({ error: "Chargily webhook secret is not configured." });
+      }
+
+      const signatureHeader = String(req.headers["signature"] || "").trim();
+      const rawBody = Buffer.isBuffer(req.body) ? req.body : Buffer.from("");
+      if (!signatureHeader || rawBody.length === 0) {
+        return res.status(400).json({ error: "Missing webhook signature or body." });
+      }
+
+      const computedSignature = crypto
+        .createHmac("sha256", secretKey)
+        .update(rawBody)
+        .digest("hex");
+
+      const sigBuf = Buffer.from(signatureHeader, "utf8");
+      const expectedBuf = Buffer.from(computedSignature, "utf8");
+      if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
+        return res.status(403).json({ error: "Invalid webhook signature." });
+      }
+
+      const event = JSON.parse(rawBody.toString("utf8"));
+      const eventType = String(event?.type || "unknown");
+      const checkoutObj = event?.data || {};
+      const checkoutId = String(checkoutObj?.id || "");
+      const status = String(checkoutObj?.status || eventType);
+
+      if (checkoutId && /^[a-zA-Z0-9_-]{6,100}$/.test(checkoutId)) {
+        recordChargilyWebhookEvent({
+          checkoutId,
+          eventType,
+          status,
+          receivedAt: new Date().toISOString(),
+        });
+      }
+
+      return res.status(200).json({ received: true });
+    } catch (err: any) {
+      console.error("Chargily webhook error:", err?.message || err);
+      return res.status(400).json({ error: "Invalid webhook payload." });
+    }
+  });
+
   app.use(express.json());
+
+  // Chargily Pay V2: Create hosted checkout session with authoritative server-side pricing
+  app.post("/api/chargily/create-checkout", async (req, res) => {
+    try {
+      const decodedUser = await verifyFirebaseBearer(req);
+      if (!decodedUser) {
+        return res.status(401).json({ error: "Authentication required to start payment." });
+      }
+
+      const { secretKey, isTest, apiBase } = getChargilyConfig();
+      if (!secretKey) {
+        return res.status(503).json({
+          error: "Chargily Pay is not configured yet. Please add CHARGILY_SECRET_KEY in server secrets.",
+        });
+      }
+
+      const {
+        orderType,
+        itemId,
+        duration,
+        softwareId,
+        enrollmentDocId,
+        paymentMethod,
+        locale,
+        customer,
+      } = req.body || {};
+
+      const allowedOrderTypes = ["course", "offer", "plan", "store"];
+      if (!allowedOrderTypes.includes(orderType)) {
+        return res.status(400).json({ error: "Invalid order type." });
+      }
+
+      const cleanItemId = String(itemId || "").trim();
+      if (!cleanItemId || !/^[a-zA-Z0-9_-]{1,128}$/.test(cleanItemId)) {
+        return res.status(400).json({ error: "Invalid item identifier." });
+      }
+
+      const cleanDuration = duration ? String(duration).trim().slice(0, 64) : undefined;
+      const cleanSoftwareId = softwareId ? String(softwareId).trim().slice(0, 48) : "";
+      const cleanEnrollmentDocId = enrollmentDocId && /^[a-zA-Z0-9_-]{1,128}$/.test(String(enrollmentDocId).trim())
+        ? String(enrollmentDocId).trim()
+        : "";
+
+      const allowedMethods = ["edahabia", "cib", "chargily_app"];
+      const chosenMethod = allowedMethods.includes(paymentMethod) ? paymentMethod : "edahabia";
+
+      const allowedLocales = ["en", "fr", "ar"];
+      const chosenLocale = allowedLocales.includes(locale) ? locale : "en";
+
+      const fullName = String(customer?.fullName || "").trim().slice(0, 120);
+      const email = String(customer?.email || decodedUser.email || "").trim().slice(0, 160);
+      const phone = String(customer?.phone || "").trim().slice(0, 32);
+
+      if (!fullName || !email || !phone) {
+        return res.status(400).json({ error: "Full name, email, and phone number are required." });
+      }
+
+      const resolved = await resolveAuthoritativeOrder(orderType, cleanItemId, cleanDuration);
+      if (!resolved) {
+        return res.status(404).json({ error: "Order item could not be verified on the server." });
+      }
+
+      if (!Number.isInteger(resolved.amount) || resolved.amount < 50) {
+        return res.status(400).json({ error: "Chargily Pay requires a minimum payment amount of 50 DZD." });
+      }
+
+      const baseUrl = getTrustedBaseUrl(req);
+      if (!baseUrl) {
+        return res.status(400).json({ error: "Could not determine a valid return URL host." });
+      }
+
+      const successUrl = `${baseUrl}/payment/status?provider=chargily&status=success`;
+      const failureUrl = `${baseUrl}/payment/status?provider=chargily&status=failed`;
+      const webhookUrl = `${baseUrl}/api/chargily/webhook`;
+
+      const metadata: Record<string, string> = {
+        orderType,
+        itemId: cleanItemId,
+        userId: decodedUser.uid,
+        fullName,
+        email,
+        phone,
+        expectedAmount: String(resolved.amount),
+      };
+      if (cleanDuration) metadata.duration = cleanDuration;
+      if (cleanSoftwareId) metadata.softwareId = cleanSoftwareId;
+      if (cleanEnrollmentDocId) metadata.enrollmentDocId = cleanEnrollmentDocId;
+      if (resolved.courseIds?.length) metadata.courseIds = resolved.courseIds.join(",");
+
+      const payload: Record<string, any> = {
+        amount: resolved.amount,
+        currency: "dzd",
+        payment_method: chosenMethod,
+        success_url: successUrl,
+        failure_url: failureUrl,
+        description: `Cutscene Academy - ${resolved.title}`.slice(0, 200),
+        locale: chosenLocale,
+        metadata,
+      };
+
+      if (isPublicHttpsUrl(webhookUrl)) {
+        payload.webhook_endpoint = webhookUrl;
+      }
+
+      const chargilyRes = await axios.post(`${apiBase}/checkouts`, payload, {
+        headers: {
+          Authorization: `Bearer ${secretKey}`,
+          "Content-Type": "application/json",
+        },
+        timeout: 15000,
+      });
+
+      const checkoutId = String(chargilyRes.data?.id || "");
+      const checkoutUrl = String(chargilyRes.data?.checkout_url || "");
+      if (!checkoutId || !checkoutUrl || !isValidChargilyCheckoutUrl(checkoutUrl)) {
+        return res.status(502).json({ error: "Unexpected response received from Chargily Pay." });
+      }
+
+      return res.json({
+        checkoutId,
+        checkoutUrl,
+        mode: isTest ? "test" : "live",
+        amount: resolved.amount,
+        currency: "dzd",
+      });
+    } catch (err: any) {
+      const apiStatus = err?.response?.status;
+      const apiMessage = err?.response?.data?.message || err?.response?.data?.errors;
+      console.error("Chargily create-checkout error:", apiStatus || "", apiMessage || err?.message);
+      return res.status(apiStatus && apiStatus >= 400 && apiStatus < 500 ? 400 : 502).json({
+        error: typeof apiMessage === "string"
+          ? apiMessage
+          : "Failed to create Chargily Pay checkout session. Please try again.",
+      });
+    }
+  });
+
+  // Chargily Pay V2: Verify checkout status directly from Chargily API for the signed-in owner
+  app.post("/api/chargily/verify-checkout", async (req, res) => {
+    try {
+      const decodedUser = await verifyFirebaseBearer(req);
+      if (!decodedUser) {
+        return res.status(401).json({ error: "Authentication required to verify payment." });
+      }
+
+      const { secretKey, apiBase } = getChargilyConfig();
+      if (!secretKey) {
+        return res.status(503).json({
+          error: "Chargily Pay is not configured yet. Please add CHARGILY_SECRET_KEY in server secrets.",
+        });
+      }
+
+      const checkoutId = String(req.body?.checkoutId || "").trim();
+      if (!checkoutId || !/^[a-zA-Z0-9_-]{6,100}$/.test(checkoutId)) {
+        return res.status(400).json({ error: "Invalid checkout ID." });
+      }
+
+      const chargilyRes = await axios.get(`${apiBase}/checkouts/${encodeURIComponent(checkoutId)}`, {
+        headers: {
+          Authorization: `Bearer ${secretKey}`,
+        },
+        timeout: 15000,
+      });
+
+      const checkout = chargilyRes.data || {};
+      const metadata: Record<string, string> = {};
+      if (checkout.metadata && typeof checkout.metadata === "object") {
+        for (const [k, v] of Object.entries(checkout.metadata)) {
+          metadata[k] = String(v ?? "");
+        }
+      }
+
+      if (metadata.userId && metadata.userId !== decodedUser.uid) {
+        return res.status(403).json({ error: "You are not authorized to verify this checkout." });
+      }
+
+      const status = String(checkout.status || "pending").toLowerCase();
+      const paid = status === "paid";
+      const webhookRecord = chargilyWebhookEvents.get(checkoutId);
+
+      return res.json({
+        verified: true,
+        paid,
+        status,
+        checkoutId,
+        amount: Number(checkout.amount || 0),
+        currency: String(checkout.currency || "dzd"),
+        paymentMethod: checkout.payment_method ? String(checkout.payment_method) : null,
+        metadata,
+        webhookConfirmed: Boolean(webhookRecord && webhookRecord.status === "paid"),
+      });
+    } catch (err: any) {
+      const apiStatus = err?.response?.status;
+      console.error("Chargily verify-checkout error:", apiStatus || "", err?.response?.data || err?.message);
+      return res.status(apiStatus === 404 ? 404 : 502).json({
+        error: "Could not verify payment status with Chargily Pay.",
+      });
+    }
+  });
 
   // Gemini Share Progress Image Generation
   app.post("/api/share-progress", async (req, res) => {

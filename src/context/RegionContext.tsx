@@ -40,6 +40,12 @@ const DEFAULT_REGIONS: Region[] = [
     isDefault: false,
     paymentMethods: [
       {
+        id: 'chargily',
+        name: 'Chargily Pay (EDAHABIA / CIB)',
+        active: true,
+        instructions: 'Pay instantly and securely using your Algerian EDAHABIA or CIB card via Chargily Pay.'
+      },
+      {
         id: 'baridimob',
         name: 'BaridiMob Direct',
         active: true,
@@ -120,7 +126,27 @@ export function RegionProvider({ children }: { children: React.ReactNode }) {
         }
         setRegions(list);
       } else {
-        const list = snap.docs.map(d => d.data() as Region);
+        const list = snap.docs.map(d => {
+          const data = d.data() as Region;
+          if (data.id === 'DZ') {
+            const methods = Array.isArray(data.paymentMethods) ? data.paymentMethods : [];
+            if (!methods.some(m => m.id === 'chargily')) {
+              return {
+                ...data,
+                paymentMethods: [
+                  {
+                    id: 'chargily',
+                    name: 'Chargily Pay (EDAHABIA / CIB)',
+                    active: true,
+                    instructions: 'Pay instantly and securely using your Algerian EDAHABIA or CIB card via Chargily Pay.'
+                  },
+                  ...methods
+                ]
+              };
+            }
+          }
+          return data;
+        });
         setRegions(list);
       }
     } catch (err) {

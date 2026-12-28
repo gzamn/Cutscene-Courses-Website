@@ -8,6 +8,13 @@ import { useLanguage } from '../context/LanguageContext';
 import { useRegion } from '../context/RegionContext';
 import AuthFlow from '../components/AuthFlow';
 import ValidationTooltip from '../components/ValidationTooltip';
+import ChargilyPayPanel from '../components/ChargilyPayPanel';
+import {
+  CHARGILY_METHOD_ID,
+  ChargilyCardMethod,
+  ensureChargilyMethod,
+  startChargilyCheckout,
+} from '../utils/chargily';
 
 export default function Payment() {
   const location = useLocation();
@@ -28,15 +35,21 @@ export default function Payment() {
   const [selectedMethod, setSelectedMethod] = useState<string>('');
 
 
+  const availablePaymentMethods = ensureChargilyMethod(currentRegion?.paymentMethods, currentRegion?.id);
+  const isChargilySelected = selectedMethod === CHARGILY_METHOD_ID;
+
   useEffect(() => {
-    const activeMethods = currentRegion?.paymentMethods?.filter((m: any) => m.active) || [];
-    if (activeMethods.length > 0) {
-      setSelectedMethod(activeMethods[0].id);
+    if (availablePaymentMethods.length > 0) {
+      setSelectedMethod((prev) =>
+        prev && availablePaymentMethods.some((m: any) => m.id === prev) ? prev : availablePaymentMethods[0].id
+      );
     } else {
       setSelectedMethod('');
     }
   }, [currentRegion]);
   const [processing, setProcessing] = useState(false);
+  const [chargilyCardMethod, setChargilyCardMethod] = useState<ChargilyCardMethod>('edahabia');
+  const [chargilyError, setChargilyError] = useState<string>('');
 
   // Checkbox and receipt states
   const [termsAgreed, setTermsAgreed] = useState(false);
@@ -267,7 +280,7 @@ export default function Payment() {
       errors.policyAgreed = 'must be filled before continuing';
     }
 
-    if (!receiptBase64) {
+    if (!isChargilySelected && !receiptBase64) {
       errors.receipt = 'must be filled before continuing';
     }
 
@@ -281,11 +294,62 @@ export default function Payment() {
     }
 
     setValidationErrors({});
+    setChargilyError('');
     setProcessing(true);
     try {
       // 1. Create or overwrite a pending enrollment
       const q = query(collection(db, 'enrollments'), where('uid', '==', user.uid), where('courseId', '==', courseId));
       const snap = await getDocs(q);
+
+      if (isChargilySelected) {
+        const dzdAmount = Number(course?.regionalPrices?.DZ ?? course?.price ?? 0);
+        const nowIso = new Date().toISOString();
+        const pendingPayload = {
+          uid: user.uid,
+          courseId: courseId,
+          softwareId: selectedSoftware,
+          enrolledAt: nowIso,
+          status: 'pending_verification',
+          fullName: formData.fullName.trim(),
+          email: formData.email.trim(),
+          phone: formData.phone.trim(),
+          format: 'recorded',
+          totalPaid: `${Math.round(dzdAmount).toLocaleString()} DA`,
+          currency: 'DZD',
+          regionId: 'DZ',
+          paid: false,
+          paymentMethod: CHARGILY_METHOD_ID,
+          chargilyCardMethod,
+          submittedAt: nowIso,
+        };
+
+        let enrollmentDocId = '';
+        if (snap.empty) {
+          const ref = await addDoc(collection(db, 'enrollments'), pendingPayload);
+          enrollmentDocId = ref.id;
+        } else {
+          enrollmentDocId = snap.docs[0].id;
+          await setDoc(doc(db, 'enrollments', enrollmentDocId), pendingPayload, { merge: true });
+        }
+
+        const checkout = await startChargilyCheckout({
+          orderType: 'course',
+          itemId: courseId,
+          itemTitle: course?.title,
+          softwareId: selectedSoftware,
+          enrollmentDocId,
+          paymentMethod: chargilyCardMethod,
+          locale: language === 'fr' || language === 'ar' ? language : 'en',
+          customer: {
+            fullName: formData.fullName.trim(),
+            email: formData.email.trim(),
+            phone: formData.phone.trim(),
+          },
+        });
+
+        window.location.assign(checkout.checkoutUrl);
+        return;
+      }
       
       const payload = {
         uid: user.uid,
@@ -327,9 +391,13 @@ export default function Payment() {
 
       // Clear files/form and pop up beautiful success message loader
       setShowSuccessModal(true);
-    } catch (error) {
-      console.error('Receipt submission error:', error);
-      alert('Coult not save your transaction receipt. Kindly check your network and repeat.');
+    } catch (error: any) {
+      console.error('Payment submission error:', error);
+      if (isChargilySelected) {
+        setChargilyError(error?.message || 'Could not launch Chargily Pay. Please try again.');
+      } else {
+        alert('Coult not save your transaction receipt. Kindly check your network and repeat.');
+      }
     } finally {
       setProcessing(false);
     }
@@ -578,13 +646,16 @@ export default function Payment() {
 
                   {/* Payment System Buttons Toggle */}
                   <div className="grid grid-cols-2 gap-3 mb-6">
-                    {currentRegion?.paymentMethods?.filter((m: any) => m.active).map((method: any) => {
+                    {availablePaymentMethods.map((method: any) => {
                       const IconComp = method.id === 'ccp' || method.id === 'bank' ? Landmark : CreditCard;
                       return (
                         <button
                           key={method.id}
                           type="button"
-                          onClick={() => setSelectedMethod(method.id)}
+                          onClick={() => {
+                            setSelectedMethod(method.id);
+                            setChargilyError('');
+                          }}
                           className={`p-4 rounded-2xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-2 ${
                             selectedMethod === method.id 
                               ? 'border-purple-600 bg-purple-950/30 text-white shadow-lg shadow-purple-900/10' 
@@ -598,90 +669,104 @@ export default function Payment() {
                     })}
                   </div>
 
-                  {/* Payment Credentials Panel */}
-                  <div className="p-6 bg-black border border-purple-500/10 rounded-2xl mb-6 relative overflow-hidden">
-                    <div className="absolute top-0 right-0 p-3 opacity-5 pointer-events-none">
-                      <Landmark className="w-24 h-24 text-white" />
-                    </div>
-                    
-                    <h4 className="text-[10px] font-mono uppercase tracking-wider text-purple-400 font-black mb-3 text-left">
-                      {currentRegion?.paymentMethods?.find((m: any) => m.id === selectedMethod)?.name || 'Payment Details'} Details
-                    </h4>
-
-                    <div className="space-y-1.5 bg-zinc-950 p-3.5 rounded-xl text-left whitespace-pre-wrap font-mono text-gray-300 text-xs leading-relaxed">
-                      {currentRegion?.paymentMethods?.find((m: any) => m.id === selectedMethod)?.instructions || 'No details required.'}
-                    </div>
-                  </div>
-
-                  {/* Click/Drag File Upload Box */}
-                  <div className="mb-6">
-                    <label className="block text-[10px] font-mono uppercase tracking-wider text-gray-500 mb-2">
-                      Upload Payment Receipt Asset
-                    </label>
-                    <div 
-                      onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
-                      onDragLeave={() => setDragOver(false)}
-                      onDrop={(e) => {
-                        e.preventDefault();
-                        setDragOver(false);
-                        if (e.dataTransfer.files?.[0]) {
-                          handleFileChange(e.dataTransfer.files[0]);
-                          setValidationErrors(prev => ({ ...prev, receipt: '' }));
-                        }
-                      }}
-                      onClick={() => document.getElementById('payment-receipt-input')?.click()}
-                      className={`border-2 border-dashed rounded-2xl p-6 text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-3 relative overflow-hidden ${
-                        dragOver 
-                          ? 'border-purple-500 bg-purple-950/25' 
-                          : receiptFile 
-                            ? 'border-purple-600/60 bg-zinc-900/60' 
-                            : 'border-purple-900/20 bg-black/40 hover:border-purple-500/25'
-                      }`}
-                    >
-                      <input 
-                        id="payment-receipt-input"
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={(e) => {
-                          if (e.target.files?.[0]) {
-                            handleFileChange(e.target.files[0]);
-                            setValidationErrors(prev => ({ ...prev, receipt: '' }));
-                          }
-                        }}
+                  {isChargilySelected ? (
+                    <div className="mb-6">
+                      <ChargilyPayPanel
+                        selectedCard={chargilyCardMethod}
+                        onSelectCard={setChargilyCardMethod}
+                        amountDzd={Number(course?.regionalPrices?.DZ ?? course?.price ?? 0)}
+                        error={chargilyError}
                       />
-
-                      {receiptFile ? (
-                        <div className="w-full space-y-3">
-                          {receiptBase64 && (
-                            <img 
-                              src={receiptBase64} 
-                              alt="Receipt preview" 
-                              className="max-h-36 mx-auto rounded-lg object-contain border border-white/10"
-                              referrerPolicy="no-referrer"
-                            />
-                          )}
-                          <div className="text-xs text-purple-300 font-bold truncate px-6">
-                            {receiptFile.name}
-                          </div>
-                          <div className="text-[10px] text-gray-500 font-mono">
-                            {(receiptFile.size / 1024).toFixed(1)} KB • Click to swap file
-                          </div>
-                        </div>
-                      ) : (
-                        <>
-                          <div className="w-10 h-10 rounded-full bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400">
-                            <Upload className="w-5 h-5" />
-                          </div>
-                          <div>
-                            <p className="text-xs font-bold text-white mb-0.5">Click or drag receipt photo here</p>
-                            <p className="text-[10px] text-gray-500">Supports image files (JPG, PNG, WEBP)</p>
-                          </div>
-                        </>
-                      )}
                     </div>
-                    <ValidationTooltip isVisible={!!validationErrors.receipt} message="Please fill out this field." />
-                  </div>                   {/* Policies Agreement Checkboxes */}
+                  ) : (
+                    <>
+                      {/* Payment Credentials Panel */}
+                      <div className="p-6 bg-black border border-purple-500/10 rounded-2xl mb-6 relative overflow-hidden">
+                        <div className="absolute top-0 right-0 p-3 opacity-5 pointer-events-none">
+                          <Landmark className="w-24 h-24 text-white" />
+                        </div>
+                        
+                        <h4 className="text-[10px] font-mono uppercase tracking-wider text-purple-400 font-black mb-3 text-left">
+                          {availablePaymentMethods.find((m: any) => m.id === selectedMethod)?.name || 'Payment Details'} Details
+                        </h4>
+
+                        <div className="space-y-1.5 bg-zinc-950 p-3.5 rounded-xl text-left whitespace-pre-wrap font-mono text-gray-300 text-xs leading-relaxed">
+                          {availablePaymentMethods.find((m: any) => m.id === selectedMethod)?.instructions || 'No details required.'}
+                        </div>
+                      </div>
+
+                      {/* Click/Drag File Upload Box */}
+                      <div className="mb-6">
+                        <label className="block text-[10px] font-mono uppercase tracking-wider text-gray-500 mb-2">
+                          Upload Payment Receipt Asset
+                        </label>
+                        <div 
+                          onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+                          onDragLeave={() => setDragOver(false)}
+                          onDrop={(e) => {
+                            e.preventDefault();
+                            setDragOver(false);
+                            if (e.dataTransfer.files?.[0]) {
+                              handleFileChange(e.dataTransfer.files[0]);
+                              setValidationErrors(prev => ({ ...prev, receipt: '' }));
+                            }
+                          }}
+                          onClick={() => document.getElementById('payment-receipt-input')?.click()}
+                          className={`border-2 border-dashed rounded-2xl p-6 text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-3 relative overflow-hidden ${
+                            dragOver 
+                              ? 'border-purple-500 bg-purple-950/25' 
+                              : receiptFile 
+                                ? 'border-purple-600/60 bg-zinc-900/60' 
+                                : 'border-purple-900/20 bg-black/40 hover:border-purple-500/25'
+                          }`}
+                        >
+                          <input 
+                            id="payment-receipt-input"
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              if (e.target.files?.[0]) {
+                                handleFileChange(e.target.files[0]);
+                                setValidationErrors(prev => ({ ...prev, receipt: '' }));
+                              }
+                            }}
+                          />
+
+                          {receiptFile ? (
+                            <div className="w-full space-y-3">
+                              {receiptBase64 && (
+                                <img 
+                                  src={receiptBase64} 
+                                  alt="Receipt preview" 
+                                  className="max-h-36 mx-auto rounded-lg object-contain border border-white/10"
+                                  referrerPolicy="no-referrer"
+                                />
+                              )}
+                              <div className="text-xs text-purple-300 font-bold truncate px-6">
+                                {receiptFile.name}
+                              </div>
+                              <div className="text-[10px] text-gray-500 font-mono">
+                                {(receiptFile.size / 1024).toFixed(1)} KB • Click to swap file
+                              </div>
+                            </div>
+                          ) : (
+                            <>
+                              <div className="w-10 h-10 rounded-full bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400">
+                                <Upload className="w-5 h-5" />
+                              </div>
+                              <div>
+                                <p className="text-xs font-bold text-white mb-0.5">Click or drag receipt photo here</p>
+                                <p className="text-[10px] text-gray-500">Supports image files (JPG, PNG, WEBP)</p>
+                              </div>
+                            </>
+                          )}
+                        </div>
+                        <ValidationTooltip isVisible={!!validationErrors.receipt} message="Please fill out this field." />
+                      </div>
+                    </>
+                  )}
+                  {/* Policies Agreement Checkboxes */}
                   <div className="space-y-4 mb-8">
                     <div>
                       <div className="flex items-start gap-3">
@@ -770,6 +855,11 @@ export default function Payment() {
                   >
                     {processing ? (
                       <Loader2 className="w-6 h-6 animate-spin" />
+                    ) : isChargilySelected ? (
+                      <>
+                        <CreditCard className="w-5 h-5" />
+                        <span>Pay with Chargily Pay</span>
+                      </>
                     ) : (
                       <>
                         <ShieldCheck className="w-5 h-5" />

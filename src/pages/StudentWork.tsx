@@ -1,16 +1,8 @@
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { 
-  Filter, Image as ImageIcon, Video, Plus, Award, BookOpen, 
-  Sparkles, Check, Loader2, X, AlertCircle, Bookmark, ExternalLink, Play, Film
-} from 'lucide-react';
+import { Filter, Image as ImageIcon, Award, Loader2, X, Play, Film } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import { 
-  db, 
-  collection, 
-  getDocs 
-} from '../firebase';
+import { db, collection, getDocs } from '../firebase';
 import { CreateReelModal } from '../components/CreateReelModal';
 
 interface StudentWorkItem {
@@ -28,10 +20,6 @@ interface StudentWorkItem {
   tag?: string;
   submitted_at: any;
   is_featured: boolean;
-  studentName?: string;
-  thumbnail?: string;
-  courseId?: string;
-  courseTitle?: string;
 }
 
 interface CourseItem {
@@ -48,52 +36,51 @@ export default function StudentWork() {
   const [courses, setCourses] = useState<CourseItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedCourseFilter, setSelectedCourseFilter] = useState<string>('all');
-
-  // New streamlined Reel / Showcase submit modal state
   const [showCreateModal, setShowCreateModal] = useState(false);
-
-  // Video Player Modal State
   const [activeVideoUrl, setActiveVideoUrl] = useState<string | null>(null);
 
-  // Fetch all works and courses
   const fetchData = async () => {
     setLoading(true);
     try {
-      // Fetch Courses for filter mapping & options
       const coursesSnap = await getDocs(collection(db, 'courses'));
-      const coursesList = coursesSnap.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      })) as CourseItem[];
-      setCourses(coursesList);
+      setCourses(
+        coursesSnap.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data(),
+        })) as CourseItem[]
+      );
 
-      // Fetch student works
       const worksSnap = await getDocs(collection(db, 'student_works'));
       const worksList = worksSnap.docs
-        .map(doc => {
+        .map((doc) => {
           const data = doc.data();
           return {
             id: doc.id,
             student_id: data.student_id || data.studentId || '',
             student_name: data.student_name || data.studentName || 'Anonymous Student',
-            student_avatar: data.student_avatar || data.studentAvatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80',
+            student_avatar:
+              data.student_avatar ||
+              data.studentAvatar ||
+              'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80',
             course_id: data.course_id || data.courseId || '',
             course_name: data.course_name || data.courseTitle || '',
             chapter_position: data.chapter_position !== undefined ? Number(data.chapter_position) : 1,
-            title: data.title || (data.courseTitle ? `Assignment for ${data.courseTitle}` : 'Showcase Reel'),
+            title:
+              data.title ||
+              (data.courseTitle ? `Assignment for ${data.courseTitle}` : 'Showcase Reel'),
             description: data.description || 'Creative project rendered by our student community.',
             image_url: data.image_url || data.thumbnail || '',
             video_url: data.video_url || '',
-            tag: data.tag || '🎬 Reel',
+            tag: data.tag || 'Reel',
             submitted_at: data.submitted_at || null,
             is_featured: !!data.is_featured,
-            approved: data.approved !== undefined ? data.approved : (data.status === 'approved' ? true : false),
-            status: data.status || 'pending'
+            approved:
+              data.approved !== undefined ? data.approved : data.status === 'approved',
+            status: data.status || 'pending',
           } as any;
         })
-        .filter(w => w.approved === true || w.status === 'approved');
+        .filter((w) => w.approved === true || w.status === 'approved');
 
-      // Sort: Featured first, then by submission or id
       worksList.sort((a, b) => {
         if (a.is_featured && !b.is_featured) return -1;
         if (!a.is_featured && b.is_featured) return 1;
@@ -112,12 +99,11 @@ export default function StudentWork() {
     fetchData();
   }, []);
 
-  // Filter works by course ID
-  const filteredWorks = selectedCourseFilter === 'all'
-    ? works
-    : works.filter(w => w.course_id === selectedCourseFilter);
+  const filteredWorks =
+    selectedCourseFilter === 'all'
+      ? works
+      : works.filter((w) => w.course_id === selectedCourseFilter);
 
-  // Helper to check if URL is a direct video (BunnyCDN, MP4, WebM, MOV)
   const isDirectVideoFile = (url: string) => {
     if (!url) return false;
     const clean = url.toLowerCase().split('?')[0];
@@ -130,7 +116,6 @@ export default function StudentWork() {
     );
   };
 
-  // Helper convert standard YouTube watch URL to embed link
   const getEmbedVideoUrl = (url: string) => {
     if (!url) return '';
     try {
@@ -156,9 +141,7 @@ export default function StudentWork() {
           return `https://drive.google.com/file/d/${fileId}/preview`;
         }
       }
-      if (url.includes('embed/')) {
-        return url;
-      }
+      if (url.includes('embed/')) return url;
       return url;
     } catch {
       return url;
@@ -166,67 +149,61 @@ export default function StudentWork() {
   };
 
   return (
-    <div className="min-h-screen pt-32 pb-24 px-4 sm:px-6 lg:px-8 bg-transparent">
+    <div className="min-h-screen pt-28 sm:pt-32 pb-24 px-4 sm:px-6 lg:px-8 bg-transparent text-[var(--text-primary)]">
       <div className="max-w-7xl mx-auto">
-        
-        {/* HERO TITLE GRID */}
-        <div className="text-center max-w-3xl mx-auto mb-16 relative">
-          <div className="absolute -top-12 left-1/2 -translate-x-1/2 w-48 h-48 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
-          
-          <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-md bg-purple-900/30 border border-purple-500/20 text-xs font-semibold text-purple-300 tracking-wide uppercase mb-4 shadow-sm animate-fade-in">
-            <Sparkles className="w-3.5 h-3.5 text-purple-400" />
-            Empowering Transformations
-          </span>
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tighter text-white mb-6 animate-fade-in text-balance">
-            {t('studentsWork.title')}
-          </h1>
-          <p className="text-gray-400 text-sm sm:text-base md:text-lg font-light leading-relaxed mb-8">
-            {t('studentsWork.subtitle')} Watch high-energy reels, color grades, sound design, and creative student projects.
-          </p>
-
-          <div className="flex flex-wrap justify-center gap-4">
-            {user ? (
-              <button
-                onClick={() => setShowCreateModal(true)}
-                className="inline-flex items-center gap-2 px-6 py-3.5 bg-purple-700 hover:bg-purple-600 text-white font-bold rounded-2xl text-xs sm:text-sm uppercase tracking-wider transition-all cursor-pointer hover:scale-105 active:scale-95"
-              >
-                <Film className="w-4 h-4" />
-                <span>Post Your Reel</span>
-              </button>
-            ) : (
-              <p className="text-xs text-gray-500 bg-white/5 border border-white/5 px-4 py-2.5 rounded-xl">
-                🔒 Logged in creators can upload and showcase their video reels directly.
-              </p>
-            )}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div className="max-w-2xl">
+            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-[var(--text-primary)] mb-3">
+              {t('studentsWork.title')}
+            </h1>
+            <p className="text-[var(--text-secondary)] text-base sm:text-lg leading-relaxed">
+              {t('studentsWork.subtitle')} Watch reels, color grades, sound design, and creative projects built by students.
+            </p>
           </div>
+
+          {user ? (
+            <button
+              type="button"
+              onClick={() => setShowCreateModal(true)}
+              className="btn-primary px-5 py-3 text-sm inline-flex items-center justify-center gap-2 shrink-0 keep-white"
+            >
+              <Film className="w-4 h-4" />
+              <span>Post Your Reel</span>
+            </button>
+          ) : (
+            <p className="text-xs text-[var(--text-muted)] shrink-0">
+              Sign in to submit and showcase your own video reels.
+            </p>
+          )}
         </div>
 
-        {/* CONTROLS FILTERS */}
-        <div className="flex flex-col md:flex-row items-center justify-between border-b border-purple-950/40 pb-8 mb-12 gap-6">
-          <div className="flex items-center gap-3">
-            <Filter className="w-4 h-4 text-purple-400" />
-            <span className="text-xs font-bold uppercase tracking-wider text-gray-400">Filter By Program:</span>
+        <div className="flex flex-col md:flex-row md:items-center justify-between border-b border-[var(--border-subtle)] pb-6 mb-10 gap-4">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            <Filter className="w-4 h-4 text-[var(--accent-text)]" />
+            <span>Program</span>
           </div>
 
-          <div className="flex flex-wrap gap-2 justify-center">
+          <div className="flex flex-wrap gap-2">
             <button
+              type="button"
               onClick={() => setSelectedCourseFilter('all')}
-              className={`px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-xl border transition-all cursor-pointer ${
+              className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors ${
                 selectedCourseFilter === 'all'
-                  ? 'bg-purple-600 border-purple-500 text-white shadow-md shadow-purple-600/25'
-                  : 'bg-zinc-950 border-purple-950/40 text-gray-400 hover:text-white hover:border-purple-800'
+                  ? 'bg-[var(--accent)] text-white keep-white'
+                  : 'bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]'
               }`}
             >
-              All Reels & Projects
+              All Projects
             </button>
-            {courses.map(course => (
+            {courses.map((course) => (
               <button
+                type="button"
                 key={course.id}
                 onClick={() => setSelectedCourseFilter(course.id)}
-                className={`px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-xl border transition-all cursor-pointer ${
+                className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors ${
                   selectedCourseFilter === course.id
-                    ? 'bg-purple-600 border-purple-500 text-white shadow-md shadow-purple-600/25'
-                    : 'bg-zinc-950 border-purple-950/40 text-gray-400 hover:text-white hover:border-purple-800'
+                    ? 'bg-[var(--accent)] text-white keep-white'
+                    : 'bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]'
                 }`}
               >
                 {course.title}
@@ -235,110 +212,107 @@ export default function StudentWork() {
           </div>
         </div>
 
-        {/* LOADING STATE */}
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-32 gap-3">
-            <Loader2 className="w-10 h-10 text-purple-500 animate-spin" />
-            <span className="text-sm font-light text-gray-500">Retrieving student video showcases...</span>
+          <div className="flex flex-col items-center justify-center py-28 gap-3">
+            <Loader2 className="w-8 h-8 text-[var(--accent-text)] animate-spin" />
+            <span className="text-sm text-[var(--text-muted)]">Loading student showcases...</span>
           </div>
         ) : filteredWorks.length === 0 ? (
-          <div className="text-center py-24 border border-dashed border-purple-950/30 rounded-3xl max-w-md mx-auto space-y-4">
-            <Award className="w-12 h-12 text-gray-600 mx-auto opacity-50" />
+          <div className="text-center py-20 surface-card max-w-md mx-auto space-y-4">
+            <Award className="w-10 h-10 text-[var(--text-muted)] mx-auto" />
             <div>
-              <p className="text-gray-300 font-bold mb-1">No reels found in this selection</p>
-              <p className="text-xs text-gray-500 px-6 leading-relaxed">
-                Be the first to upload your video edit and showcase your talent to the academy!
+              <p className="text-[var(--text-primary)] font-bold mb-1">No reels found in this selection</p>
+              <p className="text-sm text-[var(--text-secondary)] px-6 leading-relaxed">
+                Be the first to upload your video edit and showcase your work to the academy.
               </p>
             </div>
             {user && (
               <button
+                type="button"
                 onClick={() => setShowCreateModal(true)}
-                className="px-5 py-2.5 bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-purple-600/20 cursor-pointer"
+                className="btn-primary px-5 py-2.5 text-sm keep-white"
               >
-                + Upload Reel Now
+                Upload Reel
               </button>
             )}
           </div>
         ) : (
-          /* GALLERY GRID */
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredWorks.map((work) => (
-              <div
+              <article
                 key={work.id}
-                className={`group relative flex flex-col bg-zinc-950 border rounded-3xl overflow-hidden transition-all shadow-xl hover:shadow-purple-900/10 ${
-                  work.is_featured 
-                    ? 'border-purple-600/50 shadow-purple-600/10' 
-                    : 'border-purple-950/30 hover:border-purple-700/40'
+                className={`surface-card overflow-hidden flex flex-col group ${
+                  work.is_featured ? 'border-[var(--accent-border)]' : ''
                 }`}
               >
-                {/* Visual Thumbnail / Reel Banner */}
-                <div className="aspect-[16/10] w-full bg-zinc-900 relative overflow-hidden group">
+                <div className="aspect-[16/10] w-full bg-zinc-900 relative overflow-hidden">
                   <img
-                    src={work.image_url || 'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?q=80&w=600'}
+                    src={
+                      work.image_url ||
+                      'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?q=80&w=600'
+                    }
                     alt={work.title}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     referrerPolicy="no-referrer"
                   />
-                  
-                  {/* Overlays/Badges */}
-                  <div className="absolute inset-0 bg-black/50" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/20 pointer-events-none" />
 
-                  <div className="absolute top-4 left-4 flex flex-col gap-1.5 items-start">
+                  <div className="absolute top-3.5 start-3.5 flex items-center gap-2 z-10">
                     {work.is_featured && (
-                      <span className="flex items-center gap-1.5 px-3 py-1 bg-amber-600 text-white font-black text-[10px] uppercase tracking-widest rounded-md border border-amber-400/20">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-500 text-zinc-950 font-bold text-[11px] rounded-md">
                         <Award className="w-3 h-3" />
                         Featured
                       </span>
                     )}
-                    <span className="px-2.5 py-1 bg-black/75 border border-white/5 backdrop-blur-md rounded-lg text-[10px] font-bold uppercase tracking-wider text-purple-300">
-                      {work.tag || '🎬 Reel'}
+                    <span className="px-2.5 py-1 bg-black/70 backdrop-blur-sm rounded-md text-[11px] font-semibold text-white keep-white">
+                      {work.tag || 'Reel'}
                     </span>
                   </div>
 
-                  {/* Play Trigger */}
                   {work.video_url ? (
                     <button
                       type="button"
                       onClick={() => setActiveVideoUrl(work.video_url || '')}
-                      className="absolute inset-0 flex items-center justify-center opacity-90 group-hover:opacity-100 transition-all cursor-pointer group-hover:scale-110 duration-300"
+                      aria-label={`Play ${work.title}`}
+                      className="absolute inset-0 flex items-center justify-center"
                     >
-                      <div className="w-14 h-14 bg-purple-700 hover:bg-purple-600 text-white rounded-full flex items-center justify-center backdrop-blur-sm border border-purple-400/40">
-                        <Play className="w-6 h-6 fill-current ml-0.5" />
+                      <div className="w-12 h-12 rounded-full bg-white/95 text-zinc-950 flex items-center justify-center shadow-lg transition-transform duration-200 group-hover:scale-110">
+                        <Play className="w-5 h-5 fill-current ms-0.5" />
                       </div>
                     </button>
                   ) : (
-                    <div className="absolute bottom-4 right-4 text-white/50 bg-black/65 backdrop-blur-md p-2 rounded-xl border border-white/5">
+                    <div className="absolute bottom-3 end-3 text-white bg-black/65 p-2 rounded-lg keep-white">
                       <ImageIcon className="w-4 h-4" />
                     </div>
                   )}
                 </div>
 
-                {/* Content & Student */}
-                <div className="p-6 flex flex-col flex-grow justify-between">
+                <div className="p-5 flex flex-col flex-1 justify-between">
                   <div>
-                    <div className="text-[10px] text-purple-400 font-mono font-bold uppercase tracking-widest mb-1 shadow-sm">
+                    <div className="text-xs font-medium text-[var(--accent-text)] mb-1">
                       {work.course_name || 'Creator Showcase'}
                     </div>
-                    <h3 className="text-lg font-bold text-white group-hover:text-purple-300 transition-colors mb-2 line-clamp-1">
+                    <h2 className="text-lg font-bold text-[var(--text-primary)] mb-2 line-clamp-1">
                       {work.title}
-                    </h3>
-                    <p className="text-gray-400 text-xs font-light leading-relaxed mb-6 line-clamp-3">
+                    </h2>
+                    <p className="text-[var(--text-secondary)] text-sm leading-relaxed mb-5 line-clamp-2">
                       {work.description}
                     </p>
                   </div>
 
-                  {/* Student Signature footer */}
-                  <div className="flex items-center justify-between pt-4 border-t border-purple-950/30">
-                    <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-between pt-4 border-t border-[var(--border-subtle)]">
+                    <div className="flex items-center gap-2.5 min-w-0">
                       <img
                         src={work.student_avatar}
                         alt={work.student_name}
-                        className="w-9 h-9 object-cover rounded-full border-2 border-purple-900 shadow-md"
+                        className="w-8 h-8 object-cover rounded-full border border-[var(--border-strong)] shrink-0"
                         referrerPolicy="no-referrer"
                       />
-                      <div>
-                        <div className="text-xs font-bold text-white leading-tight">{work.student_name}</div>
-                        <div className="text-[10px] text-gray-500 font-light">Verified Creator</div>
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-[var(--text-primary)] leading-tight truncate">
+                          {work.student_name}
+                        </div>
+                        <div className="text-[11px] text-[var(--text-muted)]">Creator</div>
                       </div>
                     </div>
 
@@ -346,7 +320,7 @@ export default function StudentWork() {
                       <button
                         type="button"
                         onClick={() => setActiveVideoUrl(work.video_url || '')}
-                        className="p-2 hover:bg-purple-900/20 text-purple-400 hover:text-purple-300 rounded-xl transition-all inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider cursor-pointer"
+                        className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[var(--accent-text)] hover:bg-[var(--accent-soft)] transition-colors inline-flex items-center gap-1"
                       >
                         <span>Watch</span>
                         <Play className="w-3 h-3 fill-current" />
@@ -354,13 +328,11 @@ export default function StudentWork() {
                     )}
                   </div>
                 </div>
-
-              </div>
+              </article>
             ))}
           </div>
         )}
 
-        {/* STREAMLINED REEL CREATION MODAL */}
         <CreateReelModal
           isOpen={showCreateModal}
           onClose={() => setShowCreateModal(false)}
@@ -370,21 +342,21 @@ export default function StudentWork() {
           courses={courses}
         />
 
-        {/* LIGHTBOX / DIRECT BUNNY VIDEO & EMBED PLAYER */}
         {activeVideoUrl && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
-            <div 
-              className="fixed inset-0 bg-black/95 backdrop-blur-md cursor-pointer" 
-              onClick={() => setActiveVideoUrl(null)}
-            />
-            
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/90 backdrop-blur-sm"
+            onClick={() => setActiveVideoUrl(null)}
+          >
             <div
-              className="relative bg-zinc-950 border border-purple-900/40 rounded-3xl w-full max-w-4xl aspect-video overflow-hidden z-10"
+              data-video-player
+              className="relative bg-black border border-white/15 rounded-2xl w-full max-w-4xl aspect-video overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
             >
               <button
                 type="button"
                 onClick={() => setActiveVideoUrl(null)}
-                className="absolute top-4 right-4 z-20 p-2.5 bg-black/70 rounded-md hover:bg-black/95 text-gray-300 hover:text-white transition-colors cursor-pointer border border-white/10"
+                aria-label="Close video player"
+                className="absolute top-3 end-3 z-20 p-2 bg-black/70 rounded-lg hover:bg-black text-white border border-white/15 keep-white"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -401,7 +373,7 @@ export default function StudentWork() {
               ) : (
                 <iframe
                   src={getEmbedVideoUrl(activeVideoUrl)}
-                  className="w-full h-full"
+                  className="w-full h-full border-0"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
                   loading="eager"
@@ -411,7 +383,6 @@ export default function StudentWork() {
             </div>
           </div>
         )}
-
       </div>
     </div>
   );

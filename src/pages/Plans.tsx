@@ -27,6 +27,13 @@ import { db, collection, getDocs, doc, setDoc, addDoc, query, where, DEFAULT_PLA
 import { useLanguage } from '../context/LanguageContext';
 import { useRegion } from '../context/RegionContext';
 import ValidationTooltip from '../components/ValidationTooltip';
+import ChargilyPayPanel from '../components/ChargilyPayPanel';
+import {
+  CHARGILY_METHOD_ID,
+  ChargilyCardMethod,
+  ensureChargilyMethod,
+  startChargilyCheckout,
+} from '../utils/chargily';
 
 interface PlanItem {
   id: string;
@@ -58,6 +65,8 @@ export default function Plans() {
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [step, setStep] = useState<'info' | 'payment'>('info');
   const [selectedMethod, setSelectedMethod] = useState<string>('');
+  const [chargilyCardMethod, setChargilyCardMethod] = useState<ChargilyCardMethod>('edahabia');
+  const [chargilyError, setChargilyError] = useState<string>('');
   const [processing, setProcessing] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -92,11 +101,15 @@ export default function Plans() {
     }
   }, [user, userProfile]);
 
+  const availablePaymentMethods = ensureChargilyMethod(currentRegion?.paymentMethods, currentRegion?.id);
+  const isChargilySelected = selectedMethod === CHARGILY_METHOD_ID;
+
   // Set default payment method
   useEffect(() => {
-    const activeMethods = currentRegion?.paymentMethods?.filter((m: any) => m.active) || [];
-    if (activeMethods.length > 0) {
-      setSelectedMethod(activeMethods[0].id);
+    if (availablePaymentMethods.length > 0) {
+      setSelectedMethod((prev) =>
+        prev && availablePaymentMethods.some((m: any) => m.id === prev) ? prev : availablePaymentMethods[0].id
+      );
     } else {
       setSelectedMethod('ccp');
     }
@@ -272,7 +285,7 @@ export default function Plans() {
     if (!isFree) {
       if (!termsAgreed) errors.termsAgreed = 'You must agree to the Terms and Conditions.';
       if (!policyAgreed) errors.policyAgreed = 'You must agree to the Privacy Policy.';
-      if (!receiptBase64) errors.receipt = 'Please attach your payment receipt before submitting.';
+      if (!isChargilySelected && !receiptBase64) errors.receipt = 'Please attach your payment receipt before submitting.';
     }
 
     if (Object.keys(errors).length > 0) {
@@ -281,9 +294,27 @@ export default function Plans() {
     }
 
     setValidationErrors({});
+    setChargilyError('');
     setProcessing(true);
 
     try {
+      if (!isFree && isChargilySelected) {
+        const checkout = await startChargilyCheckout({
+          orderType: 'plan',
+          itemId: selectedPlan.id,
+          itemTitle: selectedPlan.name,
+          paymentMethod: chargilyCardMethod,
+          locale: language === 'fr' || language === 'ar' ? language : 'en',
+          customer: {
+            fullName: formData.fullName.trim(),
+            email: formData.email.trim(),
+            phone: formData.phone.trim(),
+          },
+        });
+        window.location.assign(checkout.checkoutUrl);
+        return;
+      }
+
       const payload = {
         uid: user.uid,
         planId: selectedPlan.id,
@@ -318,9 +349,13 @@ export default function Plans() {
 
       setIsCheckoutOpen(false);
       setShowSuccessModal(true);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error submitting plan order:', err);
-      alert('Could not save your subscription order. Please check your connection and try again.');
+      if (!isFree && isChargilySelected) {
+        setChargilyError(err?.message || 'Could not launch Chargily Pay. Please try again.');
+      } else {
+        alert('Could not save your subscription order. Please check your connection and try again.');
+      }
     } finally {
       setProcessing(false);
     }
@@ -346,30 +381,15 @@ export default function Plans() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#07050E] text-white pt-32 pb-24 relative overflow-hidden">
-      {/* Background ambient lighting */}
-      <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[850px] h-[450px] bg-purple-600/15 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute top-80 right-[-10%] w-[500px] h-[500px] bg-indigo-600/10 rounded-full blur-[160px] pointer-events-none" />
-      <div className="absolute bottom-10 left-[-5%] w-[450px] h-[450px] bg-purple-900/10 rounded-full blur-[130px] pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] pt-28 sm:pt-32 pb-24">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header Section */}
-        <div className="text-center max-w-3xl mx-auto mb-16 sm:mb-20 space-y-4">
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-950/60 border border-purple-500/30 text-purple-300 text-xs font-bold uppercase tracking-widest backdrop-blur-md shadow-lg shadow-purple-950/40"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-purple-400" />
-            <span>Transparent Membership Tiers</span>
-          </motion.div>
-
+        <div className="text-center max-w-2xl mx-auto mb-14 sm:mb-16 space-y-3">
           <motion.h1
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="text-4xl sm:text-6xl font-black tracking-tight text-white leading-tight"
+            className="text-4xl sm:text-5xl font-extrabold tracking-tight text-[var(--text-primary)] leading-tight"
           >
             Choose your plan
           </motion.h1>
@@ -377,8 +397,8 @@ export default function Plans() {
           <motion.p
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="text-gray-400 text-sm sm:text-base max-w-xl mx-auto font-medium"
+            transition={{ delay: 0.08 }}
+            className="text-[var(--text-secondary)] text-base max-w-xl mx-auto leading-relaxed"
           >
             7 Days free trial. No credit card required. Unlock world-class video editing masterclasses, tools, and creator assets.
           </motion.p>
@@ -402,16 +422,14 @@ export default function Plans() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: idx * 0.12 }}
-                  className={`relative rounded-xl p-8 flex flex-col justify-between transition-all duration-300 ${
+                  className={`relative rounded-2xl p-8 flex flex-col justify-between transition-colors ${
                     isPopular
-                      ? 'bg-purple-950 border-2 border-purple-500 lg:-translate-y-4'
-                      : 'bg-zinc-950/80 hover:bg-zinc-900/90 border border-purple-900/20 hover:border-purple-500/30 backdrop-blur-md'
+                      ? 'bg-[var(--bg-surface)] border-2 border-[var(--accent)] shadow-xl'
+                      : 'surface-card'
                   }`}
                 >
-                  {/* Glowing popular pill */}
                   {isPopular && (
-                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-purple-600 text-white font-extrabold text-[11px] px-4 py-1 rounded-full uppercase tracking-wider flex items-center gap-1.5">
-                      <Sparkles className="w-3 h-3" />
+                    <div className="absolute -top-3 start-6 bg-[var(--accent)] text-white keep-white font-bold text-[11px] px-3 py-1 rounded-md uppercase tracking-wider">
                       {plan.badge || 'Most Popular'}
                     </div>
                   )}
@@ -420,8 +438,8 @@ export default function Plans() {
                   <div>
                     {/* Tier Name */}
                     <div className="mb-4">
-                      <h3 className="text-2xl font-black text-white tracking-tight">{plan.name}</h3>
-                      <p className="text-gray-300/80 text-xs sm:text-sm mt-1 font-medium min-h-[38px]">
+                      <h3 className="text-2xl font-extrabold text-[var(--text-primary)] tracking-tight">{plan.name}</h3>
+                      <p className="text-[var(--text-secondary)] text-sm mt-1 min-h-[38px]">
                         {plan.tagline || plan.description || 'Access to essential creative resources'}
                       </p>
                     </div>
@@ -429,7 +447,7 @@ export default function Plans() {
                     {/* Price & Billing Cycle */}
                     <div className="my-6">
                       <div className="flex items-baseline gap-1.5">
-                        <span className="text-4xl sm:text-5xl font-black text-white tracking-tight">
+                        <span className="text-4xl sm:text-5xl font-extrabold text-[var(--text-primary)] tracking-tight tabular-nums">
                           {plan.price}
                         </span>
                       </div>
@@ -661,13 +679,13 @@ export default function Plans() {
                       Select Payment Method:
                     </label>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {(currentRegion?.paymentMethods || [
-                        { id: 'baridimob', name: 'BaridiMob Transfer', icon: 'Landmark', details: 'RIP: 00799999002134567890' },
-                        { id: 'ccp', name: 'CCP Wire Transfer', icon: 'Building2', details: 'CCP: 21345678 Clé 90' }
-                      ]).filter((m: any) => m.active !== false).map((method: any) => (
+                      {availablePaymentMethods.map((method: any) => (
                         <div
                           key={method.id}
-                          onClick={() => setSelectedMethod(method.id)}
+                          onClick={() => {
+                            setSelectedMethod(method.id);
+                            setChargilyError('');
+                          }}
                           className={`p-3.5 rounded-xl border cursor-pointer transition-all flex flex-col justify-between ${
                             selectedMethod === method.id
                               ? 'bg-purple-950/40 border-purple-500 text-white shadow-md shadow-purple-900/30'
@@ -699,51 +717,64 @@ export default function Plans() {
                     </div>
                   </div>
 
-                  {/* Receipt Upload Dropzone */}
-                  <div>
-                    <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1.5 font-mono">
-                      Upload Payment Receipt (Screenshot / Photo) *
-                    </label>
-                    <div
-                      onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
-                      onDragLeave={() => setDragOver(false)}
-                      onDrop={(e) => {
-                        e.preventDefault();
-                        setDragOver(false);
-                        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-                          handleFileChange(e.dataTransfer.files[0]);
-                        }
-                      }}
-                      className={`border-2 border-dashed rounded-2xl p-6 text-center transition-all cursor-pointer ${
-                        dragOver ? 'border-purple-500 bg-purple-950/30' : receiptBase64 ? 'border-emerald-500/50 bg-emerald-950/10' : 'border-purple-900/30 bg-black/40 hover:border-purple-500/40'
-                      }`}
-                      onClick={() => document.getElementById('plan-receipt-input')?.click()}
-                    >
-                      <input
-                        id="plan-receipt-input"
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={(e) => e.target.files?.[0] && handleFileChange(e.target.files[0])}
-                      />
-                      {receiptBase64 ? (
-                        <div className="flex flex-col items-center gap-2">
-                          <img src={receiptBase64} alt="Receipt preview" className="w-24 h-24 object-cover rounded-xl border border-emerald-500/40" />
-                          <span className="text-xs font-bold text-emerald-400 flex items-center gap-1">
-                            <CheckCircle2 className="w-3.5 h-3.5" /> Receipt Loaded
-                          </span>
-                          <span className="text-[10px] text-gray-400">Click to replace photo</span>
-                        </div>
-                      ) : (
-                        <div className="flex flex-col items-center gap-2">
-                          <Upload className="w-8 h-8 text-purple-400 animate-bounce" />
-                          <span className="text-xs font-bold text-white">Click or drag receipt photo here</span>
-                          <span className="text-[10px] text-gray-400">PNG, JPG or WEBP up to 10MB</span>
-                        </div>
-                      )}
+                  {isChargilySelected ? (
+                    <ChargilyPayPanel
+                      selectedCard={chargilyCardMethod}
+                      onSelectCard={setChargilyCardMethod}
+                      amountDzd={
+                        Number((selectedPlan as any)?.regionalPrices?.DZ ?? selectedPlan.rawPrice ?? 0) ||
+                        Number(String(selectedPlan.price || '').replace(/[^\d.]/g, '')) ||
+                        undefined
+                      }
+                      error={chargilyError}
+                    />
+                  ) : (
+                    /* Receipt Upload Dropzone */
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1.5 font-mono">
+                        Upload Payment Receipt (Screenshot / Photo) *
+                      </label>
+                      <div
+                        onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+                        onDragLeave={() => setDragOver(false)}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          setDragOver(false);
+                          if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                            handleFileChange(e.dataTransfer.files[0]);
+                          }
+                        }}
+                        className={`border-2 border-dashed rounded-2xl p-6 text-center transition-all cursor-pointer ${
+                          dragOver ? 'border-purple-500 bg-purple-950/30' : receiptBase64 ? 'border-emerald-500/50 bg-emerald-950/10' : 'border-purple-900/30 bg-black/40 hover:border-purple-500/40'
+                        }`}
+                        onClick={() => document.getElementById('plan-receipt-input')?.click()}
+                      >
+                        <input
+                          id="plan-receipt-input"
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => e.target.files?.[0] && handleFileChange(e.target.files[0])}
+                        />
+                        {receiptBase64 ? (
+                          <div className="flex flex-col items-center gap-2">
+                            <img src={receiptBase64} alt="Receipt preview" className="w-24 h-24 object-cover rounded-xl border border-emerald-500/40" />
+                            <span className="text-xs font-bold text-emerald-400 flex items-center gap-1">
+                              <CheckCircle2 className="w-3.5 h-3.5" /> Receipt Loaded
+                            </span>
+                            <span className="text-[10px] text-gray-400">Click to replace photo</span>
+                          </div>
+                        ) : (
+                          <div className="flex flex-col items-center gap-2">
+                            <Upload className="w-7 h-7 text-[var(--accent-text)]" />
+                            <span className="text-xs font-bold text-white">Click or drag receipt photo here</span>
+                            <span className="text-[10px] text-gray-400">PNG, JPG or WEBP up to 10MB</span>
+                          </div>
+                        )}
+                      </div>
+                      <ValidationTooltip isVisible={!!validationErrors.receipt} message={validationErrors.receipt} />
                     </div>
-                    <ValidationTooltip isVisible={!!validationErrors.receipt} message={validationErrors.receipt} />
-                  </div>
+                  )}
 
                   {/* Checkboxes for Terms & Conditions */}
                   <div className="space-y-2 pt-2">
@@ -792,7 +823,12 @@ export default function Plans() {
                       {processing ? (
                         <>
                           <Loader2 className="w-4 h-4 animate-spin" />
-                          <span>Submitting Order...</span>
+                          <span>{isChargilySelected ? 'Redirecting...' : 'Submitting Order...'}</span>
+                        </>
+                      ) : isChargilySelected ? (
+                        <>
+                          <CreditCard className="w-4 h-4" />
+                          <span>Pay with Chargily Pay</span>
                         </>
                       ) : (
                         <>

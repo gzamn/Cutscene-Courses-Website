@@ -6,6 +6,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   webName: 'CUTSCENE Academy',
   contactEmail: 'contact@cutscene-academy.com',
   instagram: 'https://www.instagram.com/cutscene.dz/',
+  tiktok: 'https://www.tiktok.com/@cutscene.dz',
   youtube: 'https://youtube.com/cutscene',
   discord: 'https://discord.gg/cutscene',
   

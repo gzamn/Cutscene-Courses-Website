@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { Star, Clock, BarChart, CheckCircle2, ArrowRight, Play, BookOpen, FileText, Lock, MessageSquare, Send, Calendar, Users, ShieldCheck, Trash2, Trophy, Layers, Edit3 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useMentors } from '../context/MentorsContext';
 import { db, handleFirestoreError, OperationType, collection, query, where, onSnapshot, addDoc, getDocs, doc, getDoc, deleteDoc, ensureDefaultStatisticsSeeded } from '../firebase';
 import { useLanguage } from '../context/LanguageContext';
 import { RainbowButton, SparkleButton } from '../components/AnimatedButtons';
@@ -16,6 +17,7 @@ export default function CourseDetail() {
   const isAdmin = userProfile?.role === 'admin';
   const { t, language } = useLanguage();
   const { getCoursePrice } = useRegion();
+  const { getMentorAvatar, getMentorByName } = useMentors();
   const navigate = useNavigate();
   const [course, setCourse] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -840,8 +842,11 @@ export default function CourseDetail() {
                 <h3 className="text-xl font-bold mb-6">{t('course.instructor')}</h3>
                 {(() => {
                   const instName = (typeof course.instructor === 'object' ? course.instructor?.name : course.instructor) || course.instructorName || 'Master Instructor';
-                  const instAvatar = (typeof course.instructor === 'object' ? course.instructor?.avatar : null) || course.instructorAvatar || course.instructor_avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400';
-                  const instBio = (typeof course.instructor === 'object' ? course.instructor?.bio : null) || course.instructorBio || course.instructor_bio || 'Experienced multimedia creator and verified academy instructor.';
+                  const mentorProfile = getMentorByName(instName);
+                  const rawAvatar = (typeof course.instructor === 'object' ? course.instructor?.avatar : null) || course.instructorAvatar || course.instructor_avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400';
+                  const instAvatar = getMentorAvatar(instName, rawAvatar);
+                  const instBio = mentorProfile?.bio || (typeof course.instructor === 'object' ? course.instructor?.bio : null) || course.instructorBio || course.instructor_bio || 'Experienced multimedia creator and verified academy instructor.';
+                  const instRole = mentorProfile?.role || 'Professional Instructor';
 
                   return (
                     <>
@@ -854,7 +859,7 @@ export default function CourseDetail() {
                         />
                         <div>
                           <div className="font-bold text-lg text-white">{instName}</div>
-                          <div className="text-purple-400 text-xs font-mono font-semibold uppercase tracking-wider">Professional Instructor</div>
+                          <div className="text-purple-400 text-xs font-mono font-semibold uppercase tracking-wider">{instRole}</div>
                         </div>
                       </div>
                       <p className="text-gray-400 text-sm italic leading-relaxed mb-8">

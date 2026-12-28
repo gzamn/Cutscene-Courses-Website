@@ -1758,7 +1758,7 @@ export default function Dashboard() {
                             <td className="py-4 px-4">
                               {isApproved ? (
                                 <span className="px-2.5 py-1 text-[9px] font-bold rounded-lg bg-green-500/10 border border-green-500/20 text-green-400 uppercase tracking-wider inline-flex items-center gap-1">
-                                  <span className="w-1.5 h-1.5 bg-green-400 rounded-full animate-ping" />
+                                  <span className="w-1.5 h-1.5 bg-green-400 rounded-full" />
                                   Approved
                                 </span>
                               ) : isRejected || rejectionReason ? (
@@ -1766,7 +1766,7 @@ export default function Dashboard() {
                                   Rejected
                                 </span>
                               ) : (
-                                <span className="px-2.5 py-1 text-[9px] font-bold rounded-lg bg-yellow-500/10 border border-yellow-500/20 text-yellow-500 uppercase tracking-wider inline-flex items-center gap-1 animate-pulse">
+                                <span className="px-2.5 py-1 text-[9px] font-bold rounded-lg bg-yellow-500/10 border border-yellow-500/20 text-yellow-500 uppercase tracking-wider inline-flex items-center gap-1">
                                   <span className="w-1.5 h-1.5 bg-yellow-500 rounded-full" />
                                   Pending Review
                                 </span>
@@ -2346,10 +2346,6 @@ export default function Dashboard() {
               exit={{ scale: 0.95, y: 20 }}
               className="bg-zinc-950 border border-yellow-500/20 rounded-xl p-5 sm:p-8 max-w-2xl w-full shadow-2xl shadow-yellow-500/5 relative flex flex-col items-center text-center overflow-hidden my-4"
             >
-              {/* Soft Ambient Gold/Purple Glows inside Modal */}
-              <div className="absolute -top-12 -left-12 w-36 h-36 bg-yellow-500/5 rounded-full blur-3xl pointer-events-none" />
-              <div className="absolute -bottom-12 -right-12 w-36 h-36 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
-
               {/* Close Button */}
               <button 
                 onClick={() => setIsViewingCert(false)}
@@ -2359,7 +2355,7 @@ export default function Dashboard() {
               </button>
 
               <div className="flex items-center gap-1.5 text-yellow-500 font-extrabold text-[10px] uppercase tracking-widest mb-2">
-                <Trophy className="w-3.5 h-3.5 animate-bounce" />
+                <Trophy className="w-3.5 h-3.5" />
                 <span>OFFICIAL GRADUATE DECREE</span>
               </div>
               <h2 className="text-xl sm:text-2xl font-black text-white mb-1.5 uppercase tracking-tight">Your Course Certificate</h2>
@@ -2371,7 +2367,7 @@ export default function Dashboard() {
                 <div className="flex flex-col items-center py-16 w-full">
                   <div className="relative mb-5">
                     <div className="w-12 h-12 border-4 border-yellow-500/20 border-t-yellow-500 rounded-full animate-spin" />
-                    <Award className="w-6 h-6 text-yellow-500 absolute inset-0 m-auto animate-pulse" />
+                    <Award className="w-6 h-6 text-yellow-500 absolute inset-0 m-auto" />
                   </div>
                   <h3 className="text-base font-bold text-gray-200">Generating digital parchment...</h3>
                   <p className="text-[11px] text-gray-500 mt-1.5 max-w-xs leading-relaxed">

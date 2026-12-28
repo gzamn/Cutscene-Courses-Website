@@ -58,6 +58,7 @@ import { DirectBunnyUploader } from '../components/DirectBunnyUploader';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useToast } from '../context/ToastContext';
+import { useMentors } from '../context/MentorsContext';
 import { 
   db, 
   collection, 
@@ -294,6 +295,7 @@ export default function Community() {
   const { user, userProfile } = useAuth();
   const { language, t } = useLanguage();
   const { showToast } = useToast();
+  const { getMentorAvatar } = useMentors();
   const addToast = (msg: string, type: 'success' | 'error' | 'info' | 'warning' = 'info') => showToast(msg, type);
   const navigate = useNavigate();
   const location = useLocation();
@@ -1417,7 +1419,7 @@ export default function Community() {
                     {/* Host Card */}
                     <div className="flex items-center gap-3 bg-black/50 p-3 rounded-2xl border border-purple-900/30 shrink-0">
                       <img
-                        src={stream.hostAvatar}
+                        src={getMentorAvatar(stream.hostName, stream.hostAvatar)}
                         alt={stream.hostName}
                         className="w-12 h-12 rounded-full object-cover border-2 border-purple-500 shadow-md shadow-purple-600/30"
                       />
@@ -2253,7 +2255,15 @@ export default function Community() {
                       </div>
                       <h3 className="text-base font-black text-white">{item.title}</h3>
                       <p className="text-xs text-gray-400">{item.desc}</p>
-                      <span className="text-xs font-mono text-purple-400 block pt-1">Instructor: {item.instructor}</span>
+                      <div className="flex items-center gap-2 pt-1">
+                        <img 
+                          src={getMentorAvatar(item.instructor)}
+                          alt={item.instructor}
+                          className="w-5 h-5 rounded-full object-cover border border-purple-500/40 shrink-0"
+                          referrerPolicy="no-referrer"
+                        />
+                        <span className="text-xs font-mono text-purple-400">Instructor: <strong className="text-white font-sans font-bold">{item.instructor}</strong></span>
+                      </div>
                     </div>
 
                     <button

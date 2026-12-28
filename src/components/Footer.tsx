@@ -1,82 +1,131 @@
 import { Link } from 'react-router-dom';
-import { Mail, Instagram, Linkedin, Music, Phone, MessageCircle } from 'lucide-react';
+import { Mail, Instagram, Music, Phone, MessageCircle } from 'lucide-react';
 
 export default function Footer() {
   return (
-    <footer className="bg-transparent border-t border-purple-900/30 py-12">
+    <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] py-14 transition-colors duration-200 mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
           <div className="col-span-1 md:col-span-2">
-            <div className="flex items-center gap-2 mb-4">
-              <img 
-                src="https://i.imgur.com/GbSMeSE.png" 
-                alt="Cutscene Logo" 
-                className="w-8 h-8 object-cover rounded-xl"
+            <div className="flex items-center gap-2.5 mb-4">
+              <img
+                src="https://i.imgur.com/GbSMeSE.png"
+                alt="Cutscene Academy Logo"
+                className="w-7 h-7 object-cover rounded-lg border border-[var(--border-subtle)]"
               />
-              <span className="text-lg font-bold text-white">Cutscene</span>
+              <span className="font-display text-base font-extrabold tracking-tight text-[var(--text-primary)]">
+                Cutscene Academy
+              </span>
             </div>
-            <p className="text-gray-400 max-w-sm">
-              Empowering the next generation of video creators and motion designers with high-quality, 
-              accessible education in modern production.
+            <p className="text-sm text-[var(--text-secondary)] max-w-sm leading-relaxed">
+              Empowering the next generation of Algerian filmmakers, commercial editors, and motion designers with practical, studio-grade education.
             </p>
           </div>
-          
+
           <div>
-            <h3 className="text-white font-semibold mb-4">Quick Links</h3>
-            <ul className="space-y-2 text-gray-400">
-              <li><Link to="/" className="hover:text-purple-400 transition-colors">Home</Link></li>
-              <li><Link to="/courses" className="hover:text-purple-400 transition-colors">Courses</Link></li>
-              <li><Link to="/#about" className="hover:text-purple-400 transition-colors">About</Link></li>
-              <li><Link to="/support" className="hover:text-purple-400 transition-colors">Contact & Support</Link></li>
+            <h3 className="text-xs font-semibold uppercase tracking-wider mb-4 text-[var(--text-primary)]">
+              Platform
+            </h3>
+            <ul className="space-y-2.5 text-sm">
+              <li>
+                <Link to="/community" className="text-[var(--text-secondary)] hover:text-[var(--accent-text)] transition-colors">
+                  Community
+                </Link>
+              </li>
+              <li>
+                <Link to="/courses" className="text-[var(--text-secondary)] hover:text-[var(--accent-text)] transition-colors">
+                  Classroom
+                </Link>
+              </li>
+              <li>
+                <Link to="/community?tab=schedule" className="text-[var(--text-secondary)] hover:text-[var(--accent-text)] transition-colors">
+                  Live Workshops
+                </Link>
+              </li>
+              <li>
+                <Link to="/resources" className="text-[var(--text-secondary)] hover:text-[var(--accent-text)] transition-colors">
+                  Asset Vault
+                </Link>
+              </li>
+              <li>
+                <Link to="/support" className="text-[var(--text-secondary)] hover:text-[var(--accent-text)] transition-colors">
+                  Contact &amp; Support
+                </Link>
+              </li>
             </ul>
           </div>
 
           <div>
-            <h3 className="text-white font-semibold mb-4">Connect</h3>
-            <div className="flex flex-col gap-6">
-              <div className="flex gap-4">
-                <a href="mailto:cutscenedz@gmail.com" className="p-2 bg-gray-900 rounded-md text-gray-400 hover:text-purple-400 transition-colors" title="Email">
-                  <Mail className="w-5 h-5" />
+            <h3 className="text-xs font-semibold uppercase tracking-wider mb-4 text-[var(--text-primary)]">
+              Connect
+            </h3>
+            <div className="flex flex-col gap-4">
+              <div className="flex gap-2">
+                <a
+                  href="mailto:cutscenedz@gmail.com"
+                  className="p-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors"
+                  title="Email"
+                  aria-label="Email Cutscene Academy"
+                >
+                  <Mail className="w-4 h-4" />
                 </a>
-                <a href="https://wa.me/213793193921" target="_blank" rel="noopener noreferrer" className="p-2 bg-gray-900 rounded-md text-gray-400 hover:text-purple-400 transition-colors" title="WhatsApp">
-                  <MessageCircle className="w-5 h-5" />
+                <a
+                  href="https://wa.me/213793193921"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors"
+                  title="WhatsApp"
+                  aria-label="Contact on WhatsApp"
+                >
+                  <MessageCircle className="w-4 h-4" />
                 </a>
-                <a href="https://www.instagram.com/cutscene.dz/" target="_blank" rel="noopener noreferrer" className="p-2 bg-gray-900 rounded-md text-gray-400 hover:text-purple-400 transition-colors" title="Instagram">
-                  <Instagram className="w-5 h-5" />
+                <a
+                  href="https://www.instagram.com/cutscene.dz/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors"
+                  title="Instagram"
+                  aria-label="Follow on Instagram"
+                >
+                  <Instagram className="w-4 h-4" />
                 </a>
-                <a href="https://www.tiktok.com/@cutscenedz" target="_blank" rel="noopener noreferrer" className="p-2 bg-gray-900 rounded-md text-gray-400 hover:text-purple-400 transition-colors" title="TikTok">
-                  <Music className="w-5 h-5" />
+                <a
+                  href="https://www.tiktok.com/@cutscene.dz"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors"
+                  title="TikTok"
+                  aria-label="Follow on TikTok"
+                >
+                  <Music className="w-4 h-4" />
                 </a>
               </div>
-              <div className="space-y-2 text-gray-400 text-sm">
-                <a href="tel:0793193921" className="flex items-center gap-3 hover:text-purple-400 transition-colors">
-                  <Phone className="w-4 h-4 text-purple-500" />
-                  <span className="font-mono">07 93 19 39 21</span>
-                </a>
-              </div>
+              <a
+                href="tel:0793193921"
+                className="inline-flex items-center gap-2 text-sm text-[var(--text-secondary)] hover:text-[var(--accent-text)] transition-colors"
+              >
+                <Phone className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+                <span className="font-mono tabular-nums">07 93 19 39 21</span>
+              </a>
             </div>
           </div>
         </div>
-        
-        <div className="mt-12 pt-8 border-t border-gray-900 flex flex-col items-center gap-6 md:flex-row md:justify-between text-gray-500 text-sm">
-          <div className="order-2 md:order-1 flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
-            <span>© {new Date().getFullYear()} Cutscene. All rights reserved.</span>
-            <span className="hidden sm:inline text-gray-800">•</span>
-            <div className="flex gap-3 text-xs">
-              <Link to="/terms-and-conditions" className="hover:text-purple-400 text-gray-400 transition-colors">Terms & Conditions</Link>
-              <span className="text-gray-800">•</span>
-              <Link to="/privacy-policy" className="hover:text-purple-400 text-gray-400 transition-colors">Privacy & Refund Policy</Link>
-            </div>
-          </div>
-          <div className="order-1 md:order-2">
-            <Link 
-              to="/support" 
-              className="inline-flex items-center gap-2 px-6 py-2.5 bg-purple-950/25 hover:bg-purple-900/30 text-gray-300 hover:text-white font-bold text-xs sm:text-sm rounded-md border border-purple-900/40 hover:border-purple-500/50 shadow-lg shadow-purple-950/50 backdrop-blur-xs transition-all uppercase tracking-wider"
-              id="footer-support-link"
-            >
-              Want help? Contact us.
+
+        <div className="mt-10 pt-6 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--text-muted)]">
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
+            <span>© {new Date().getFullYear()} Cutscene Academy. All rights reserved.</span>
+            <span>·</span>
+            <Link to="/terms-and-conditions" className="hover:text-[var(--text-primary)] transition-colors">
+              Terms
+            </Link>
+            <span>·</span>
+            <Link to="/privacy-policy" className="hover:text-[var(--text-primary)] transition-colors">
+              Privacy
             </Link>
           </div>
+          <Link to="/support" className="font-semibold text-[var(--text-secondary)] hover:text-[var(--accent-text)] transition-colors">
+            Need assistance? Contact support
+          </Link>
         </div>
       </div>
     </footer>

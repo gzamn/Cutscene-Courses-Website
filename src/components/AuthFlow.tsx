@@ -466,7 +466,7 @@ export default function AuthFlow({ onSuccess, titleOverride, subtitleOverride, i
       {step === 'completed' ? (
         <div className="text-center py-10 space-y-4">
           <div className="w-20 h-20 bg-green-500/10 rounded-full flex items-center justify-center mx-auto mb-6 border border-green-500/20">
-            <ShieldCheck className="w-10 h-10 text-green-400 animate-bounce" />
+            <ShieldCheck className="w-10 h-10 text-emerald-500" />
           </div>
           <h3 className="text-2xl font-black text-white">Account Verified!</h3>
           <p className="text-gray-400 max-w-sm mx-auto">
@@ -753,8 +753,8 @@ export default function AuthFlow({ onSuccess, titleOverride, subtitleOverride, i
           {/* Verify Email UI */}
           {step === 'verify_email' && (
             <div className="space-y-6 text-center py-4">
-              <div className="w-16 h-16 bg-purple-500/10 rounded-full flex items-center justify-center mx-auto border border-purple-500/20 animate-pulse">
-                <Mail className="w-8 h-8 text-purple-400" />
+              <div className="w-16 h-16 bg-[var(--accent-soft)] rounded-full flex items-center justify-center mx-auto border border-[var(--accent-border)]">
+                <Mail className="w-8 h-8 text-[var(--accent-text)]" />
               </div>
               <div className="space-y-2">
                 <h3 className="text-xl font-bold text-white">Verify Your Email Address</h3>

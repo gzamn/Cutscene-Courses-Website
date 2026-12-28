@@ -194,8 +194,16 @@ export interface SiteSettings {
   isSoundEffectsComingSoon?: boolean;
   soundEffectsComingSoonText?: string;
 
+  tiktok?: string;
   updatedAt?: string;
 }
 
-
-
+export interface MentorProfile {
+  id: string;
+  name: string;
+  avatar: string;
+  role: string;
+  bio: string;
+  instagram?: string;
+  updatedAt?: string;
+}

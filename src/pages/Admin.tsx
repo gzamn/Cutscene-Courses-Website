@@ -7,10 +7,12 @@ import {
   CheckCircle, ShieldAlert, Shield, Globe, Award, RefreshCw, X, Save, 
   Video, HelpCircle, Activity, UserCheck, Play, Loader2, Receipt, Bell, Pin,
   Star, ShieldCheck, Trophy, Search, ChevronDown, ZoomIn, ZoomOut, RotateCw, Key, Lock,
-  Flame, Upload, Eye, EyeOff, MessageSquare
+  Flame, Upload, Eye, EyeOff, MessageSquare, Camera, Image as ImageIcon, ExternalLink
 } from 'lucide-react';
 import * as Icons from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useMentors } from '../context/MentorsContext';
+import { MentorProfile } from '../types';
 import { 
   db, 
   collection, 
@@ -39,7 +41,7 @@ import { CourseSoftwareOption } from '../types';
 import { ImageUploader } from '../components/ImageUploader';
 import { AdminCommunityManager } from '../components/AdminCommunityManager';
 
-type AdminTab = 'courses' | 'chapters' | 'store-products' | 'store-purchases' | 'useful-resources' | 'plans' | 'students' | 'receipts' | 'student-works' | 'hero-video' | 'settings' | 'offers' | 'statistics' | 'regions' | 'quizzes' | 'exercises' | 'seo' | 'community-control';
+type AdminTab = 'courses' | 'chapters' | 'mentors' | 'store-products' | 'store-purchases' | 'useful-resources' | 'plans' | 'students' | 'receipts' | 'student-works' | 'hero-video' | 'settings' | 'offers' | 'statistics' | 'regions' | 'quizzes' | 'exercises' | 'seo' | 'community-control';
 
 interface Toast {
   id: string;
@@ -54,6 +56,34 @@ export default function AdminPanel() {
 
   // Active sub-section
   const [activeTab, setActiveTab] = useState<AdminTab>('courses');
+
+  // Mentors Integration Hook
+  const { 
+    mentors, 
+    loadingMentors, 
+    updateMentor, 
+    updateMentorPfp, 
+    addMentor, 
+    deleteMentor, 
+    getMentorAvatar 
+  } = useMentors();
+
+  // Mentors management state
+  const [showMentorModal, setShowMentorModal] = useState(false);
+  const [editingMentorId, setEditingMentorId] = useState<string | null>(null);
+  const [mentorForm, setMentorForm] = useState({
+    name: '',
+    avatar: '',
+    role: '',
+    bio: '',
+    instagram: ''
+  });
+
+  // Dedicated Quick PFP Changer Modal state
+  const [showPfpModal, setShowPfpModal] = useState(false);
+  const [pfpTargetMentor, setPfpTargetMentor] = useState<MentorProfile | null>(null);
+  const [pfpNewAvatarUrl, setPfpNewAvatarUrl] = useState('');
+  const [savingPfp, setSavingPfp] = useState(false);
 
   // Multi-selection states for mass deletion
   const [selectedCourseIds, setSelectedCourseIds] = useState<string[]>([]);
@@ -3024,6 +3054,107 @@ export default function AdminPanel() {
     }
   };
 
+  // --- MENTORS & INSTRUCTORS HANDLERS ---
+  const handleOpenChangePfp = (mentor: MentorProfile) => {
+    setPfpTargetMentor(mentor);
+    setPfpNewAvatarUrl(mentor.avatar || '');
+    setShowPfpModal(true);
+  };
+
+  const handleSavePfp = async () => {
+    if (!pfpTargetMentor || !pfpNewAvatarUrl.trim()) {
+      showToast('error', 'Please provide or upload a valid photo URL.');
+      return;
+    }
+    setSavingPfp(true);
+    try {
+      await updateMentorPfp(pfpTargetMentor.id, pfpNewAvatarUrl.trim());
+      showToast('success', `Updated profile picture for ${pfpTargetMentor.name} everywhere across the site!`);
+      setShowPfpModal(false);
+      setPfpTargetMentor(null);
+    } catch (err: any) {
+      console.error('Error updating mentor pfp:', err);
+      showToast('error', err.message || 'Failed to update mentor profile picture.');
+    } finally {
+      setSavingPfp(false);
+    }
+  };
+
+  const handleOpenAddMentor = () => {
+    setEditingMentorId(null);
+    setMentorForm({
+      name: '',
+      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
+      role: 'Master Instructor & Editor',
+      bio: '',
+      instagram: 'https://www.instagram.com/cutscene.dz/'
+    });
+    setShowMentorModal(true);
+  };
+
+  const handleOpenEditMentor = (mentor: MentorProfile) => {
+    setEditingMentorId(mentor.id);
+    setMentorForm({
+      name: mentor.name || '',
+      avatar: mentor.avatar || '',
+      role: mentor.role || '',
+      bio: mentor.bio || '',
+      instagram: mentor.instagram || ''
+    });
+    setShowMentorModal(true);
+  };
+
+  const handleSaveMentorForm = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!mentorForm.name.trim()) {
+      showToast('error', 'Mentor name is required.');
+      return;
+    }
+    try {
+      if (editingMentorId) {
+        await updateMentor({
+          id: editingMentorId,
+          name: mentorForm.name.trim(),
+          avatar: mentorForm.avatar.trim() || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
+          role: mentorForm.role.trim() || 'Master Instructor',
+          bio: mentorForm.bio.trim(),
+          instagram: mentorForm.instagram.trim() || 'https://www.instagram.com/cutscene.dz/'
+        });
+        showToast('success', `Mentor "${mentorForm.name}" updated successfully.`);
+      } else {
+        await addMentor({
+          name: mentorForm.name.trim(),
+          avatar: mentorForm.avatar.trim() || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
+          role: mentorForm.role.trim() || 'Master Instructor',
+          bio: mentorForm.bio.trim(),
+          instagram: mentorForm.instagram.trim() || 'https://www.instagram.com/cutscene.dz/'
+        });
+        showToast('success', `Mentor "${mentorForm.name}" added successfully.`);
+      }
+      setShowMentorModal(false);
+    } catch (err: any) {
+      console.error('Save mentor error:', err);
+      showToast('error', err.message || 'Failed to save mentor profile.');
+    }
+  };
+
+  const handleDeleteMentor = (mentor: MentorProfile) => {
+    askConfirmation(
+      'Delete Mentor Profile',
+      `Are you sure you want to remove "${mentor.name}" from mentors? Courses assigned to this mentor will retain their historical name.`,
+      async () => {
+        try {
+          await deleteMentor(mentor.id);
+          showToast('success', `Mentor "${mentor.name}" was removed.`);
+        } catch (err: any) {
+          showToast('error', 'Failed to remove mentor.');
+        }
+      },
+      'Delete Mentor',
+      true
+    );
+  };
+
   // --- QUIZZES MANAGEMENT STATE & MUTATORS ---
   const [quizzes, setQuizzes] = useState<any[]>([]);
   const [loadingQuizzes, setLoadingQuizzes] = useState(false);
@@ -3349,6 +3480,7 @@ export default function AdminPanel() {
       tabs: [
         { id: 'courses', name: 'Course Modules', icon: BookOpen },
         { id: 'chapters', name: 'Course Sessions', icon: Layers },
+        { id: 'mentors', name: 'Mentors & Instructors', icon: Award },
         { id: 'student-works', name: 'Showcase Gallery', icon: Film },
         { id: 'quizzes', name: 'Curriculum Quizzes', icon: HelpCircle },
         { id: 'exercises', name: 'Exercise Submissions', icon: Flame },
@@ -3736,7 +3868,19 @@ export default function AdminPanel() {
                               {course.category || 'Core'}
                             </span>
                           </td>
-                          <td className="py-4 px-6 text-xs text-gray-300 font-semibold">{course.instructorName || 'Academy Staff'}</td>
+                          <td className="py-4 px-6">
+                            <div className="flex items-center gap-2">
+                              <img 
+                                src={getMentorAvatar(course.instructorName || (typeof course.instructor === 'object' ? course.instructor?.name : course.instructor), course.instructor_avatar || course.instructorAvatar)}
+                                alt=""
+                                className="w-6 h-6 rounded-full object-cover border border-purple-500/40 shrink-0"
+                                referrerPolicy="no-referrer"
+                              />
+                              <span className="text-xs text-gray-300 font-semibold truncate max-w-[120px]">
+                                {course.instructorName || (typeof course.instructor === 'object' ? course.instructor?.name : course.instructor) || 'Academy Staff'}
+                              </span>
+                            </div>
+                          </td>
                           <td className="py-4 px-6">
                             <div className="flex flex-col gap-1.5 items-start">
                               {course.isComingSoon && (
@@ -3774,6 +3918,185 @@ export default function AdminPanel() {
                     </tbody>
                   </table>
                 </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* TAB: MENTORS & INSTRUCTORS MANAGEMENT */}
+        {activeTab === 'mentors' && (
+          <div className="space-y-8">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div>
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-purple-950/60 border border-purple-500/20 text-purple-300 text-[10px] font-bold uppercase tracking-widest mb-2">
+                  <Award className="w-3 h-3 text-purple-400" />
+                  <span>Academy Faculty & Mentors</span>
+                </div>
+                <h1 className="text-3xl font-black text-white tracking-tight">Mentors & Master Instructors</h1>
+                <p className="text-gray-400 text-xs mt-1 max-w-2xl leading-relaxed">
+                  Update mentor profile pictures (PFP), roles, and bios. Profile picture changes immediately cascade across the entire academy, including course syllabi, home previews, and community workshop schedules.
+                </p>
+              </div>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleOpenAddMentor}
+                  className="inline-flex items-center gap-2 px-5 py-3 bg-brand-radial hover:opacity-95 text-white font-bold rounded-xl text-xs uppercase tracking-wider shadow-lg shadow-purple-600/15 cursor-pointer transition-all"
+                >
+                  <PlusCircle className="w-4 h-4" />
+                  Add New Mentor
+                </button>
+              </div>
+            </div>
+
+            {/* SYNC NOTIFICATION BANNER */}
+            <div className="bg-purple-950/30 border border-purple-500/20 rounded-2xl p-4 flex items-center gap-3 text-xs text-purple-200">
+              <Sparkles className="w-4 h-4 text-purple-400 shrink-0 animate-pulse" />
+              <span>
+                <strong>Site-Wide Synchronization:</strong> Click <strong>"Change PFP"</strong> on any mentor to upload a new headshot or paste a URL. All courses and pages featuring that mentor will update instantly in real time without manual re-linking.
+              </span>
+            </div>
+
+            {loadingMentors ? (
+              <div className="flex items-center justify-center py-20">
+                <Loader2 className="w-8 h-8 text-purple-500 animate-spin" />
+              </div>
+            ) : mentors.length === 0 ? (
+              <div className="text-center py-16 bg-zinc-950/50 border border-dashed border-purple-900/30 rounded-3xl">
+                <Award className="w-12 h-12 text-purple-400/40 mx-auto mb-3" />
+                <h3 className="text-base font-bold text-white mb-1">No Mentors Configured</h3>
+                <p className="text-xs text-gray-400 mb-4">Click below to add your first academy mentor.</p>
+                <button
+                  type="button"
+                  onClick={handleOpenAddMentor}
+                  className="px-5 py-2.5 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-xl text-xs cursor-pointer"
+                >
+                  Add Mentor
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                {mentors.map((mentor) => {
+                  const assignedCourses = courses.filter((c) => {
+                    const instName = (typeof c.instructor === 'object' ? c.instructor?.name : c.instructor) || c.instructorName || '';
+                    return instName.trim().toLowerCase() === mentor.name.trim().toLowerCase();
+                  });
+
+                  return (
+                    <div
+                      key={mentor.id}
+                      className="bg-zinc-950/80 border border-purple-900/30 hover:border-purple-500/40 rounded-3xl p-6 flex flex-col justify-between transition-all duration-300 shadow-xl group relative overflow-hidden"
+                    >
+                      <div className="space-y-4">
+                        {/* Top Status & Controls */}
+                        <div className="flex items-center justify-between">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                            Verified Mentor
+                          </span>
+                          <span className="text-[10px] font-mono text-gray-500">ID: {mentor.id}</span>
+                        </div>
+
+                        {/* Interactive Avatar With Hover Overlay */}
+                        <div className="relative mx-auto w-32 h-32 rounded-3xl overflow-hidden border-2 border-purple-500/40 shadow-xl shadow-purple-950/60 group/avatar">
+                          <img
+                            src={mentor.avatar}
+                            alt={mentor.name}
+                            className="w-full h-full object-cover group-hover/avatar:scale-105 transition-transform duration-300"
+                            referrerPolicy="no-referrer"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleOpenChangePfp(mentor)}
+                            className="absolute inset-0 bg-black/70 backdrop-blur-xs opacity-0 group-hover/avatar:opacity-100 flex flex-col items-center justify-center gap-1 transition-opacity text-white text-xs font-bold cursor-pointer"
+                            title="Click to Change Profile Picture"
+                          >
+                            <Camera className="w-6 h-6 text-purple-400 animate-bounce" />
+                            <span>Change PFP</span>
+                          </button>
+                        </div>
+
+                        {/* Mentor Details */}
+                        <div className="text-center space-y-1">
+                          <h3 className="text-xl font-black text-white tracking-tight">{mentor.name}</h3>
+                          <div className="text-xs font-mono font-bold text-purple-400 uppercase tracking-wider">{mentor.role}</div>
+                          {mentor.instagram && (
+                            <a
+                              href={mentor.instagram}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-[11px] text-gray-400 hover:text-purple-300 transition-colors font-mono pt-1"
+                            >
+                              <ExternalLink className="w-3 h-3" />
+                              <span>@{mentor.name.toLowerCase().replace(/\s+/g, '')}</span>
+                            </a>
+                          )}
+                        </div>
+
+                        {/* Bio Quote */}
+                        <p className="text-xs text-gray-300/90 leading-relaxed italic bg-black/40 p-3.5 rounded-2xl border border-white/5 line-clamp-3">
+                          "{mentor.bio || 'Academy master instructor specializing in industry workflows and creator education.'}"
+                        </p>
+
+                        {/* Assigned Courses Section */}
+                        <div className="pt-2 border-t border-purple-900/20">
+                          <div className="flex items-center justify-between text-[11px] mb-2">
+                            <span className="font-mono text-gray-400 font-bold uppercase tracking-wider">Assigned Courses:</span>
+                            <span className="font-bold text-purple-300 px-2 py-0.5 rounded-md bg-purple-950/60 border border-purple-500/20">
+                              {assignedCourses.length} {assignedCourses.length === 1 ? 'Course' : 'Courses'}
+                            </span>
+                          </div>
+                          {assignedCourses.length > 0 ? (
+                            <div className="flex flex-wrap gap-1.5 max-h-20 overflow-y-auto pr-1">
+                              {assignedCourses.map((c) => (
+                                <span
+                                  key={c.id}
+                                  className="text-[10px] font-semibold text-gray-300 bg-zinc-900/90 border border-white/5 px-2 py-0.5 rounded-lg truncate max-w-full"
+                                  title={c.title}
+                                >
+                                  {c.title}
+                                </span>
+                              ))}
+                            </div>
+                          ) : (
+                            <span className="text-[10px] text-gray-500 italic">No courses currently assigned.</span>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Card Action Buttons */}
+                      <div className="grid grid-cols-2 gap-2 pt-5 mt-4 border-t border-purple-900/20">
+                        <button
+                          type="button"
+                          onClick={() => handleOpenChangePfp(mentor)}
+                          className="w-full flex items-center justify-center gap-1.5 py-2.5 px-3 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-purple-600/20 cursor-pointer"
+                        >
+                          <Camera className="w-3.5 h-3.5" />
+                          <span>Change PFP</span>
+                        </button>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenEditMentor(mentor)}
+                            className="flex-1 flex items-center justify-center gap-1 py-2.5 px-2.5 bg-zinc-900 hover:bg-zinc-800 border border-white/5 text-gray-300 hover:text-white rounded-xl text-xs font-semibold transition-all cursor-pointer"
+                            title="Edit full profile"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                            <span>Edit</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteMentor(mentor)}
+                            className="p-2.5 bg-zinc-900 hover:bg-red-950/40 border border-white/5 hover:border-red-500/30 text-gray-400 hover:text-red-400 rounded-xl transition-all cursor-pointer"
+                            title="Delete mentor"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -8661,6 +8984,38 @@ export default function AdminPanel() {
                       />
                     </div>
 
+                    {mentors && mentors.length > 0 && (
+                      <div className="p-3 bg-purple-950/30 rounded-xl border border-purple-500/20 space-y-1.5">
+                        <span className="block text-[10px] font-bold uppercase tracking-wider text-purple-300 font-mono">
+                          Quick Select Assigned Mentor:
+                        </span>
+                        <div className="flex flex-wrap gap-2">
+                          {mentors.map((m) => (
+                            <button
+                              key={m.id}
+                              type="button"
+                              onClick={() => {
+                                setCourseForm({
+                                  ...courseForm,
+                                  instructor: m.name,
+                                  instructor_avatar: m.avatar,
+                                  instructor_bio: m.bio || ''
+                                });
+                              }}
+                              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer ${
+                                (courseForm.instructor || '').toLowerCase() === m.name.toLowerCase()
+                                  ? 'bg-purple-600 text-white border-purple-400'
+                                  : 'bg-black/50 text-gray-300 border-white/10 hover:border-purple-500/40'
+                              }`}
+                            >
+                              <img src={m.avatar} alt={m.name} className="w-4 h-4 rounded-full object-cover shrink-0" referrerPolicy="no-referrer" />
+                              <span>{m.name}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
                     <div className="grid grid-cols-2 gap-4">
                       <div>
                         <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1.5 font-mono">Instructor Name</label>
@@ -10638,6 +10993,246 @@ export default function AdminPanel() {
                     className="px-6 py-2.5 bg-purple-700 hover:bg-purple-600 text-white font-bold rounded-xl text-xs uppercase tracking-wider cursor-pointer shadow-lg shadow-purple-950/20"
                   >
                     Save Request Changes
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </div>
+        )}
+
+        {/* DEDICATED QUICK PFP CHANGER MODAL */}
+        {showPfpModal && pfpTargetMentor && (
+          <div className="fixed inset-0 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 z-[9999] overflow-y-auto">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="relative w-full max-w-lg bg-zinc-950 border border-purple-500/30 rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-start justify-between">
+                <div>
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-purple-950/80 border border-purple-500/30 text-purple-300 text-[10px] font-bold uppercase tracking-wider mb-2">
+                    <Camera className="w-3 h-3 text-purple-400" />
+                    Profile Picture Manager
+                  </div>
+                  <h2 className="text-xl sm:text-2xl font-black text-white">Change Mentor PFP</h2>
+                  <p className="text-xs text-gray-400 mt-1">Updating profile picture for <strong className="text-white">{pfpTargetMentor.name}</strong></p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowPfpModal(false)}
+                  className="p-2 text-gray-400 hover:text-white bg-zinc-900 border border-white/5 rounded-xl cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Side-by-Side Avatar Comparison */}
+              <div className="grid grid-cols-2 gap-4 p-4 rounded-2xl bg-black/60 border border-purple-900/30">
+                <div className="flex flex-col items-center gap-2">
+                  <span className="text-[10px] font-mono text-gray-400 uppercase font-bold">Current PFP</span>
+                  <div className="w-20 h-20 rounded-2xl overflow-hidden border border-purple-900/40">
+                    <img src={pfpTargetMentor.avatar} alt="Current" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                  </div>
+                </div>
+                <div className="flex flex-col items-center gap-2">
+                  <span className="text-[10px] font-mono text-purple-300 uppercase font-bold">New Preview</span>
+                  <div className="w-20 h-20 rounded-2xl overflow-hidden border-2 border-purple-500 shadow-md shadow-purple-600/20 bg-zinc-900 flex items-center justify-center">
+                    {pfpNewAvatarUrl ? (
+                      <img src={pfpNewAvatarUrl} alt="New Preview" className="w-full h-full object-cover" referrerPolicy="no-referrer" onError={(e) => { (e.currentTarget as any).src = pfpTargetMentor.avatar; }} />
+                    ) : (
+                      <Camera className="w-6 h-6 text-gray-500" />
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Upload via ImageUploader */}
+              <div className="space-y-4">
+                <ImageUploader
+                  label="Upload Headshot Image"
+                  value={pfpNewAvatarUrl}
+                  onChange={(url) => setPfpNewAvatarUrl(url)}
+                  helperText="Upload image to Bunny CDN or select a file"
+                />
+
+                <div>
+                  <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1.5 font-mono">Or Paste Image URL directly</label>
+                  <input
+                    type="url"
+                    value={pfpNewAvatarUrl}
+                    onChange={(e) => setPfpNewAvatarUrl(e.target.value)}
+                    placeholder="https://images.unsplash.com/..."
+                    className="w-full bg-black border border-purple-900/30 rounded-xl px-4 py-2.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-purple-500"
+                  />
+                </div>
+
+                {/* Preset Avatars */}
+                <div>
+                  <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-2 font-mono">Quick Preset Headshots:</span>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    {[
+                      { label: 'Cinematic Male 1', url: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&q=80' },
+                      { label: 'Motion Male 2', url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80' },
+                      { label: 'Colorist Female', url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80' },
+                      { label: 'Director Profile', url: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80' },
+                      { label: 'Creative Lead', url: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80' },
+                      { label: 'VFX Specialist', url: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=400&q=80' },
+                    ].map((preset, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setPfpNewAvatarUrl(preset.url)}
+                        className={`flex items-center gap-2 p-1.5 rounded-xl border text-[10px] font-medium transition-all cursor-pointer ${
+                          pfpNewAvatarUrl === preset.url
+                            ? 'bg-purple-900/40 border-purple-500 text-white'
+                            : 'bg-zinc-900/60 border-white/5 text-gray-400 hover:text-white hover:border-purple-500/30'
+                        }`}
+                      >
+                        <img src={preset.url} alt="" className="w-5 h-5 rounded-full object-cover shrink-0" referrerPolicy="no-referrer" />
+                        <span className="truncate">{preset.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Informational Live Cascade notice */}
+              <div className="p-3 bg-purple-950/20 border border-purple-500/15 rounded-xl text-[11px] text-purple-300/90 leading-relaxed">
+                🚀 <strong>Immediate site-wide update:</strong> Saving will update this photo on every course card, course detail sidebar, and masterclass schedule across the entire website.
+              </div>
+
+              {/* Modal Buttons */}
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-purple-900/20">
+                <button
+                  type="button"
+                  onClick={() => setShowPfpModal(false)}
+                  className="px-5 py-2.5 rounded-xl bg-zinc-900 text-gray-300 hover:text-white text-xs font-semibold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={!pfpNewAvatarUrl || savingPfp}
+                  onClick={handleSavePfp}
+                  className="px-6 py-2.5 bg-brand-radial disabled:opacity-50 hover:opacity-95 text-white font-bold rounded-xl text-xs uppercase tracking-wider shadow-lg shadow-purple-600/20 cursor-pointer flex items-center gap-2"
+                >
+                  {savingPfp ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                  <span>{savingPfp ? 'Updating...' : 'Save & Propagate PFP'}</span>
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+
+        {/* ADD / EDIT FULL MENTOR PROFILE MODAL */}
+        {showMentorModal && (
+          <div className="fixed inset-0 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 z-[9999] overflow-y-auto">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="relative w-full max-w-xl bg-zinc-950 border border-purple-500/30 rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-start justify-between">
+                <div>
+                  <h2 className="text-xl sm:text-2xl font-black text-white">
+                    {editingMentorId ? 'Edit Mentor Profile' : 'Add New Mentor'}
+                  </h2>
+                  <p className="text-xs text-gray-400 mt-1">Configure instructor details, specialty, and profile photo</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowMentorModal(false)}
+                  className="p-2 text-gray-400 hover:text-white bg-zinc-900 border border-white/5 rounded-xl cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <form onSubmit={handleSaveMentorForm} className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1.5 font-mono">Full Name *</label>
+                    <input
+                      type="text"
+                      required
+                      value={mentorForm.name}
+                      onChange={(e) => setMentorForm({ ...mentorForm, name: e.target.value })}
+                      placeholder="e.g. Amine Rouabhia"
+                      className="w-full bg-black border border-purple-900/30 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-purple-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1.5 font-mono">Role / Specialty *</label>
+                    <input
+                      type="text"
+                      required
+                      value={mentorForm.role}
+                      onChange={(e) => setMentorForm({ ...mentorForm, role: e.target.value })}
+                      placeholder="e.g. Lead Colorist & Director"
+                      className="w-full bg-black border border-purple-900/30 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-purple-500"
+                    />
+                  </div>
+                </div>
+
+                <div className="p-4 bg-black/40 rounded-2xl border border-purple-900/30 space-y-3">
+                  <ImageUploader
+                    label="Profile Picture (PFP) *"
+                    value={mentorForm.avatar}
+                    onChange={(url) => setMentorForm({ ...mentorForm, avatar: url })}
+                    helperText="Upload a high-definition portrait headshot."
+                  />
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1 font-mono">Or Image URL</label>
+                    <input
+                      type="url"
+                      value={mentorForm.avatar}
+                      onChange={(e) => setMentorForm({ ...mentorForm, avatar: e.target.value })}
+                      placeholder="https://..."
+                      className="w-full bg-black border border-purple-900/30 rounded-xl px-4 py-2 text-xs text-white focus:outline-none focus:border-purple-500"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1.5 font-mono">Biography / Experience</label>
+                  <textarea
+                    rows={3}
+                    value={mentorForm.bio}
+                    onChange={(e) => setMentorForm({ ...mentorForm, bio: e.target.value })}
+                    placeholder="Describe teaching focus, industry achievements, software proficiencies..."
+                    className="w-full bg-black border border-purple-900/30 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-purple-500 resize-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1.5 font-mono">Instagram Link</label>
+                  <input
+                    type="url"
+                    value={mentorForm.instagram}
+                    onChange={(e) => setMentorForm({ ...mentorForm, instagram: e.target.value })}
+                    placeholder="https://www.instagram.com/cutscene.dz/"
+                    className="w-full bg-black border border-purple-900/30 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-purple-500"
+                  />
+                </div>
+
+                <div className="flex items-center justify-end gap-3 pt-4 border-t border-purple-900/20">
+                  <button
+                    type="button"
+                    onClick={() => setShowMentorModal(false)}
+                    className="px-5 py-2.5 rounded-xl bg-zinc-900 text-gray-300 hover:text-white text-xs font-semibold cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-6 py-2.5 bg-brand-radial hover:opacity-95 text-white font-bold rounded-xl text-xs uppercase tracking-wider shadow-lg shadow-purple-600/20 cursor-pointer flex items-center gap-2"
+                  >
+                    <Save className="w-4 h-4" />
+                    <span>{editingMentorId ? 'Save Mentor Changes' : 'Create Mentor'}</span>
                   </button>
                 </div>
               </form>

@@ -20,7 +20,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } catch {
       // LocalStorage access fallback
     }
-    return 'dark'; // Default dark theme (#0b0514)
+    return 'dark'; // Default dark theme (#0a0b0f)
   });
 
   useEffect(() => {
@@ -35,14 +35,14 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       root.classList.remove('dark');
       root.classList.add('light');
       root.style.colorScheme = 'light';
-      root.style.backgroundColor = '#f7f4fb';
-      document.body.style.backgroundColor = '#f7f4fb';
+      root.style.backgroundColor = '#f6f7f9';
+      document.body.style.backgroundColor = '#f6f7f9';
     } else {
       root.classList.remove('light');
       root.classList.add('dark');
       root.style.colorScheme = 'dark';
-      root.style.backgroundColor = '#0b0514';
-      document.body.style.backgroundColor = '#0b0514';
+      root.style.backgroundColor = '#0a0b0f';
+      document.body.style.backgroundColor = '#0a0b0f';
     }
   }, [theme]);
 
